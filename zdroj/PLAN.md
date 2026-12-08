@@ -42,8 +42,9 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
 - [x] Task 21: UI src/ui/*.js, public/ (styles, index, manifest, sw.template.js, ikony), build.mjs → dist/
 - [x] Task 22: content/akademie.md (10 modulů, 78 otázek), kartičky, otázka dne, src/data/templates.js (16 šablon)
 - [x] E2E test: tools/e2e.py (Chrome, local mode, import /tmp/test_koordinace.xlsx se smyšlenými pacienty) – bez chyb
-- [ ] Task 23: Supabase – projekt ZALOŽEN: zuzcin-den, ref xmooikwmmnzpqwfckflg (Frankfurt, free). Migrace init_vault NEPROŠLA (apply_migration čekal na odpověď uživatele a vypršel) – spustit znovu (bez DROP). Připraveno supabase/migrations/001_init.sql + functions register, recover, send-reminders
+- [x] Task 23: Supabase HOTOVO 8. 12.: projekt zuzcin-den, ref xmooikwmmnzpqwfckflg (Frankfurt, free). DB založena přes SQL editor (001_init.sql + 002_setup.sql), funkce nasazené, cron běží, VAPID vytvořen. Serverové testy přes pg_net prošly (registrace/allowlist, přihlášení, keyring, vault upsert+pull, upomínka odeslána cronem, RLS, obnova klíčem); testovací účet smazán. Připraveno supabase/migrations/001_init.sql + functions register, recover, send-reminders
       (verify_jwt=false u všech tří; tajné hodnoty NE v env, ale ve Vaultu: zd_cron_secret (vygenerovat v DB), VAPID si send-reminders vytvoří sám (zd_vapid_private_jwk + app_config vapid_public); app_config vapid_subject = URL projektu;
        allowlist zuzana.meskanova@fnmotol.cz; pg_cron: send-reminders každou minutu přes pg_net, take_snapshots denně)
       → build: ZD_SUPABASE_URL=… ZD_SUPABASE_KEY=… node build.mjs
-- [ ] Task 24: GitHub Pages – čeká na repo zuzcin-den (main, root = obsah dist/, zdroje do složky zdroj/)
+- [x] Task 24: GitHub Pages HOTOVO: https://myckakralupy-coder.github.io/Zuzana/ (repo myckakralupy-coder/Zuzana, main, root = dist/, zdroje v zdroj/). Pozor: stejný origin jako jiná aplikace uživatele (mycka-app) – doporučen samostatný origin.
+- Nasazení nové verze: v zapp ZD_SUPABASE_URL=https://xmooikwmmnzpqwfckflg.supabase.co ZD_SUPABASE_KEY=sb_publishable_p4txIwFAq-DdkBYGoySibA_crrn0iV5 node build.mjs → zkopírovat dist/. do /home/claude/zuzana, zdroje do zuzana/zdroj, commit, push main.
