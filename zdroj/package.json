@@ -1,0 +1,23 @@
+{
+  "name": "zapp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "kb": "node tools/build-kb.mjs",
+    "build": "node build.mjs",
+    "test-search": "node tools/test-search.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "esbuild": "^0.24.2",
+    "htm": "^3.1.1",
+    "preact": "^10.29.8",
+    "xlsx": "^0.18.5"
+  },
+  "type": "module"
+}

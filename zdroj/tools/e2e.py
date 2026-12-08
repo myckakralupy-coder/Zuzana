@@ -1,0 +1,178 @@
+"""Proklikání aplikace v Chrome (Playwright): založení trezoru, Dnes, Příručka, průvodce, rozcestník,
+zápisník, akademie, import Excelu, offline. Screenshoty do /tmp/shots, chyby z konzole na výstup."""
+import os, sys, json
+from playwright.sync_api import sync_playwright
+
+URL = os.environ.get('URL', 'http://127.0.0.1:8765/')
+XLSX = os.environ.get('XLSX', '/home/claude/out/Koordinace_onko_Motol_v2_programy.xlsx')
+OUT = '/tmp/shots'
+os.makedirs(OUT, exist_ok=True)
+errors = []
+
+def shot(page, name):
+    page.wait_for_timeout(250)
+    page.screenshot(path=f'{OUT}/{name}.png', full_page=False)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = b.new_context(viewport={'width': 1280, 'height': 860}, locale='cs-CZ', timezone_id='Europe/Prague')
+    page = ctx.new_page()
+    page.on('console', lambda m: errors.append(f'[{m.type}] {m.text}') if m.type in ('error', 'warning') else None)
+    page.on('pageerror', lambda e: errors.append(f'[pageerror] {e}'))
+    page.goto(URL)
+    page.wait_for_selector('text=Založit trezor', timeout=15000)
+    shot(page, '01-setup')
+    pw = page.locator('input[type=password]')
+    pw.nth(0).fill('Ráno piju kafe se 2 lžičkami!')
+    pw.nth(1).fill('Ráno piju kafe se 2 lžičkami!')
+    page.click('text=Založit trezor')
+    page.wait_for_selector('text=Záchranný klíč', timeout=30000)
+    shot(page, '02-recovery')
+    page.check('text=Klíč mám bezpečně uložený')
+    page.click('text=Pokračovat')
+    page.wait_for_selector('text=Zapiš si', timeout=15000)
+    shot(page, '03-dnes-empty')
+
+    # rychlý zápis
+    page.fill('.quick-add input', 'Zavolat na patologii kvůli PR-014')
+    page.click('text=Za hodinu')
+    page.click('.quick-add .btn.primary')
+    page.wait_for_timeout(500)
+
+    # příručka
+    page.goto(URL + '#/prirucka')
+    page.wait_for_selector('text=Krize – teď hned', timeout=15000)
+    shot(page, '04-prirucka')
+    page.fill('.kb-hero input', 'pacinet nebere telefon')
+    page.wait_for_timeout(500)
+    shot(page, '05-hledani')
+    page.goto(URL + '#/prirucka/h/kolaps')
+    page.wait_for_selector('text=Krok za krokem')
+    shot(page, '06-heslo-kolaps')
+    page.click('text=Krok za krokem')
+    page.wait_for_selector('.stepper')
+    shot(page, '07-pruvodce')
+    page.click('text=Hotovo, další')
+    page.keyboard.press('Escape')
+    page.goto(URL + '#/prirucka/h/strom-zle-telefon')
+    page.wait_for_selector('.tree')
+    page.click('.tree-opt >> nth=1')
+    page.wait_for_timeout(200)
+    shot(page, '08-rozcestnik')
+    page.goto(URL + '#/prirucka/c/mdt')
+    page.wait_for_selector('text=Co se v tomto kroku může stát')
+    shot(page, '09-krok-mdt')
+    page.goto(URL + '#/prirucka/slovnik?q=HER2')
+    page.wait_for_timeout(400)
+    shot(page, '10-slovnik')
+    page.goto(URL + '#/prirucka/kontakty')
+    page.wait_for_timeout(400)
+    shot(page, '11-kontakty')
+
+    # čísla
+    page.goto(URL + '#/nastaveni/cisla?k=kpr')
+    page.wait_for_selector('#n-kpr')
+    page.fill('#n-kpr', '4444')
+    page.click('.page-head >> text=Uložit')
+    page.wait_for_timeout(400)
+    page.goto(URL + '#/prirucka/h/kolaps')
+    page.wait_for_timeout(400)
+    txt = page.inner_text('main')
+    print('KPR číslo v postupu:', '224 434 444' in txt)
+
+    # zápisník
+    page.goto(URL + '#/zapisnik')
+    page.wait_for_selector('text=Zavolat na patologii')
+    page.click('text=Nový')
+    page.fill('.modal input >> nth=0', 'Ověřit termín MR')
+    page.fill('.modal input >> nth=1', 'Novák Jan')
+    page.wait_for_timeout(150)
+    print('Varování na jméno:', page.locator('.modal .err').count() > 0)
+    page.fill('.modal input >> nth=1', 'ma-012')
+    page.click('text=Další prac. den 8:00')
+    page.click('.modal-foot >> text=Uložit')
+    page.wait_for_timeout(400)
+    shot(page, '12-zapisnik')
+
+    # akademie
+    page.goto(URL + '#/akademie')
+    page.wait_for_selector('text=Rychlý trénink')
+    shot(page, '13-akademie')
+    page.goto(URL + '#/akademie/test/m-krize')
+    page.wait_for_selector('.opt')
+    page.click('.opt >> nth=0')
+    page.wait_for_timeout(200)
+    shot(page, '14-test')
+    page.goto(URL + '#/akademie/karticky/situace')
+    page.wait_for_selector('.flash')
+    page.click('.flash')
+    page.wait_for_timeout(200)
+    shot(page, '15-karticky')
+
+    # excel
+    if os.path.exists(XLSX):
+        page.goto(URL + '#/excel')
+        page.wait_for_selector('text=Načíst Excel')
+        page.set_input_files('input[type=file]', XLSX)
+        page.wait_for_selector('text=Uložit do aplikace', timeout=30000)
+        shot(page, '16-excel-nahled')
+        print('Náhled importu:', page.inner_text('.preview').replace('\n', ' | ')[:300])
+        page.click('text=Uložit do aplikace')
+        page.wait_for_timeout(800)
+        page.goto(URL + '#/')
+        page.wait_for_timeout(600)
+        shot(page, '17-dnes')
+        page.goto(URL + '#/adresar')
+        page.wait_for_timeout(400)
+        shot(page, '18-adresar')
+
+    # kontakt a export
+    page.goto(URL + '#/excel')
+    page.click('text=Zapsat kontakt')
+    page.fill('.modal input >> nth=2', 'PA-001')
+    page.click('.modal-foot >> text=Uložit')
+    page.wait_for_timeout(300)
+    shot(page, '19-excel-kontakty')
+
+    # šablony
+    page.goto(URL + '#/sablony')
+    page.click('text=Doplnění chybějících údajů')
+    page.wait_for_timeout(300)
+    shot(page, '20-sablona')
+    page.keyboard.press('Escape')
+
+    # mobil
+    m = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='cs-CZ')
+    # přenést data: stejný origin, ale nový kontext = prázdná DB -> jen vzhled přihlášení
+    mp = m.new_page()
+    mp.goto(URL)
+    mp.wait_for_selector('text=Založit trezor', timeout=15000)
+    mp.screenshot(path=f'{OUT}/21-mobil-setup.png')
+    pw = mp.locator('input[type=password]')
+    pw.nth(0).fill('Ráno piju kafe se 2 lžičkami!'); pw.nth(1).fill('Ráno piju kafe se 2 lžičkami!')
+    mp.click('text=Založit trezor')
+    mp.wait_for_selector('text=Záchranný klíč', timeout=30000)
+    mp.check('text=Klíč mám bezpečně uložený'); mp.click('text=Pokračovat')
+    mp.wait_for_selector('text=Zapiš si')
+    mp.screenshot(path=f'{OUT}/22-mobil-dnes.png')
+    mp.goto(URL + '#/prirucka')
+    mp.wait_for_selector('text=Krize – teď hned')
+    mp.screenshot(path=f'{OUT}/23-mobil-prirucka.png')
+    mp.goto(URL + '#/prirucka/h/agresivni-pacient')
+    mp.wait_for_timeout(400)
+    mp.screenshot(path=f'{OUT}/24-mobil-heslo.png')
+
+    # offline: znovu načíst bez sítě
+    mp.wait_for_timeout(1500)
+    m.set_offline(True)
+    mp.reload()
+    mp.wait_for_timeout(1500)
+    ok = mp.locator('text=Aplikace je zamčená').count() + mp.locator('text=Zapiš si').count() + mp.locator('.kb-hero, .entry').count()
+    print('Offline po obnovení načteno:', ok > 0)
+    mp.goto(URL + '#/prirucka?q=jehla')
+    mp.wait_for_timeout(800)
+    mp.screenshot(path=f'{OUT}/25-mobil-offline-hledani.png')
+    print('Offline hledání:', 'jehlu' in mp.inner_text('body'))
+    b.close()
+
+print('\nKONZOLE:', json.dumps(errors[:30], ensure_ascii=False, indent=1) if errors else 'bez chyb')
