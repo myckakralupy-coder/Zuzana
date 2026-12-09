@@ -60,4 +60,18 @@ export const TEMPLATES = [
     body: '„Dobrý den, tady {moje_jmeno} z FN Motol, volám kvůli vašemu objednání. Zavolejte mi prosím na číslo 224 43{linka_1} {linka_2}, v pracovní dny. Děkuji.“\n(Bez diagnózy, bez slova onkologie.)' },
   { id: 'c-pracoviste', kind: 'call', group: 'Telefonáty', title: 'Objednání na pracovišti',
     body: '1. „Dobrý den, {moje_jmeno}, koordinátorka z chirurgie. Potřebuji objednat {vysetreni} pro onkologického pacienta.“\n2. Je fast-track? Říct to.\n3. Ověřit, že žádanka dorazila.\n4. Zeptat se na nejbližší termín a na uvolněné termíny.\n5. Zapsat termín, přípravu a místo. Poděkovat.' },
+  // ----- spolupráce s lékaři (nová role)
+  { id: 't-predstaveni', kind: 'email', group: 'Lékařům', title: 'Představení: co vám můžu vzít z ruky',
+    subject: 'Koordinace onkologických pacientů – co vám můžu vzít z ruky',
+    body: 'Dobrý den,\n\njsem {moje_jmeno}, {moje_role} na {moje_pracoviste}. Můžu vám ulehčit:\n– objednání vyšetření a hlídání termínů,\n– shánění výsledků a snímků i z jiných nemocnic,\n– kompletní podklady na onkoboard den předem,\n– telefonáty s pacienty a rodinou o termínech.\n\nNic dalšího vyplňovat nemusíte. Stačí mi kód pacienta a co je potřeba, zbytek zařídím.\n\nKdy by se vám hodilo 10 minut, abyste mi řekl/a, co vás v cestě pacienta nejvíc zdržuje?\n\nS pozdravem\n{moje_jmeno}, linka {moje_linka}' },
+  { id: 't-hotovo', kind: 'email', group: 'Lékařům', title: 'Hotovo (uzavření smyčky)',
+    subject: '{pacient}: vyřízeno – {vysetreni}',
+    body: 'Dobrý den,\n\njen pro informaci: {vysetreni} u pacienta {pacient} je objednáno na {datum} v {cas}, pacient o termínu i přípravě ví. Od vás nic dalšího nepotřebuji.\n\n{moje_jmeno}' },
+  { id: 't-diky', kind: 'email', group: 'Lékařům', title: 'Poděkování za spolupráci',
+    subject: '{pacient}: děkuji',
+    body: 'Dobrý den,\n\nděkuji za rychlou reakci u pacienta {pacient}. Díky tomu stihl onkoboard {mdt_datum} s kompletními podklady.\n\n{moje_jmeno}' },
+  { id: 'sms-ano-ne', kind: 'sms', group: 'Lékařům', title: 'SMS lékaři: otázka ano/ne',
+    body: '{pacient}: {dotaz} Stačí odpovědět ANO/NE. Děkuji, {moje_jmeno} (koordinace)' },
+  { id: 'c-lekar', kind: 'call', group: 'Telefonáty', title: 'Telefonát lékaři za 30 sekund',
+    body: '1. „Dobrý den, {moje_jmeno}, koordinace. Máte teď 30 sekund?“ (Když ne: „Kdy vám mám zavolat?“)\n2. „Volám kvůli {pacient}. Potřebuji jednu věc: {dotaz}“\n3. Navrhni řešení: „Objednám to na…, souhlasíte?“\n4. Zopakuj, co platí, a poděkuj.\n5. Po hovoru: zapiš kontakt a pošli krátké „Hotovo“, až to vyřídíš.' },
 ];

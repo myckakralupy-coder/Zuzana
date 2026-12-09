@@ -13,6 +13,7 @@ import { NastaveniPage, NumbersPage } from './nastaveni.js';
 import { CalendarPage } from './kalendar.js';
 import { PatientsPage, PatientPage } from './pacienti.js';
 import { NotifySettingsPage, UpdateBanner } from './telefon.js';
+import { PrinosPage } from './prinos.js';
 import { fmtWhen } from '../util.js';
 
 function parseHash() {
@@ -29,7 +30,7 @@ function useRoute() {
 
 const NAV = [
   ['/', 'Dnes', 'sun'], ['/kalendar', 'Kalendář', 'cal'], ['/pacienti', 'Pacienti', 'user'], ['/zapisnik', 'Zápisník', 'note'],
-  ['/prirucka', 'Příručka', 'book'], ['/akademie', 'Akademie', 'cap'], ['/adresar', 'Adresář', 'users'], ['/sablony', 'Šablony', 'chat'],
+  ['/prirucka', 'Příručka', 'book'], ['/prinos', 'Deník přínosu', 'star'], ['/akademie', 'Akademie', 'cap'], ['/adresar', 'Adresář', 'users'], ['/sablony', 'Šablony', 'chat'],
   ['/excel', 'Excel', 'table'], ['/nastaveni', 'Nastavení', 'gear'],
 ];
 const MOBILE = ['/', '/kalendar', '/pacienti', '/zapisnik'];
@@ -40,6 +41,7 @@ function Page({ r }) {
   switch (a) {
     case undefined: return html`<${DnesPage} />`;
     case 'zapisnik': return html`<${ZapisnikPage} key=${p.f || ''} params=${p} />`;
+    case 'prinos': return html`<${PrinosPage} />`;
     case 'kalendar': return html`<${CalendarPage} key=${JSON.stringify(p)} params=${p} />`;
     case 'pacienti': return html`<${PatientsPage} params=${p} />`;
     case 'pacient': return html`<${PatientPage} key=${b} code=${decodeURIComponent(b || '')} />`;

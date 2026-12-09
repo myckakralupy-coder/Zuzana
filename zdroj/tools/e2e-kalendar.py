@@ -5,7 +5,8 @@ from playwright.sync_api import sync_playwright
 
 URL = os.environ.get('URL', 'http://127.0.0.1:8765/')
 XLSX = os.environ.get('XLSX', '/tmp/zd-test/test_v21.xlsx')
-OUT = '/tmp/shots2'
+OUT = os.environ.get('OUT', '/tmp/shots2')
+CLEAN = os.environ.get('CLEAN') == '1'  # obrázky pro ukázku: bez hlášek (toast), mobil jen jedna obrazovka
 os.makedirs(OUT, exist_ok=True)
 errors = []
 PW = 'Testovací heslo pro zkoušku 42'
@@ -13,6 +14,10 @@ IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605
 
 def shot(page, name, full=False):
     page.wait_for_timeout(300)
+    if CLEAN:
+        page.add_style_tag(content='.toast{display:none!important}')
+        if page.viewport_size and page.viewport_size['width'] < 500:
+            full = False
     page.screenshot(path=f'{OUT}/{name}.png', full_page=full)
 
 def setup_vault(page):
@@ -48,8 +53,8 @@ def add_event(page, code, cat, title, date, time, place, remind):
     page.wait_for_timeout(250)
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    ctx = b.new_context(viewport={'width': 1366, 'height': 900}, locale='cs-CZ', timezone_id='Europe/Prague')
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--lang=cs-CZ'])
+    ctx = b.new_context(viewport={'width': 1366, 'height': 900}, locale='cs-CZ', timezone_id='Europe/Prague', bypass_csp=CLEAN)
     page = ctx.new_page()
     page.on('console', lambda m: errors.append(f'[{m.type}] {m.text}') if m.type in ('error', 'warning') else None)
     page.on('pageerror', lambda e: errors.append(f'[pageerror] {e}'))
@@ -176,7 +181,7 @@ with sync_playwright() as p:
     shot(page, '46-m-upozorneni', full=True)
 
     # iPhone v Safari: tip na instalaci a návod
-    ip = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='cs-CZ', user_agent=IPHONE)
+    ip = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='cs-CZ', user_agent=IPHONE, bypass_csp=CLEAN)
     ipp = ip.new_page()
     ipp.on('pageerror', lambda e: errors.append(f'[pageerror iphone] {e}'))
     ipp.goto(URL)

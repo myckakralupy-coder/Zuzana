@@ -63,3 +63,9 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
 - Excel v2.1 (/home/claude/out/Koordinace_onko_Motol_v2_1.xlsx): Vyšetření → Pracoviště = Seznamy N + Adresář s rolí „Objednávání“ (Adresář!M pomocný, Seznamy!AB auto, seznam_pracoviste_vys).
 - Allowlist: + m.meskan@gmail.com (uživatel, vlastní trezor).
 - Test UI: tools/e2e-kalendar.py s vymyšleným sešitem /tmp/zd-test/test_v21.xlsx (tvoří /home/claude/xlsfix/make_test.py), screenshoty /tmp/shots2.
+
+## 9. 12. 2026 večer – nová role a přijetí lékaři
+- Příručka: kapitola `content/kb/15-spoluprace.md` (@kat prijeti, 11 hesel: prace-navic, predstaveni-lekari, rozhovor-co-zdrzuje, rychle-vyhry,
+  komunikace-lekar, namitky-lekaru, strom-lekar-odmita, spojenci, ukazat-prinos, sumpl-na-vsechno, beru-si-to-osobne); Akademie modul m-prijeti (9 otázek).
+- Šablony: t-predstaveni, t-hotovo, t-diky, sms-ano-ne, c-lekar. Adresář: pole `collab` (Jak spolupracovat), import z Excelu ho nepřepíše.
+- Deník přínosu `ui/prinos.js` (#/prinos, typ `win` {at, cat, text, minutes, patient}), karta na Dnes, měsíční shrnutí ke zkopírování / do e-mailu.

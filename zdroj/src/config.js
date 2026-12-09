@@ -2,5 +2,5 @@
 export const CONFIG = {
   "supabaseUrl": "https://xmooikwmmnzpqwfckflg.supabase.co",
   "supabaseKey": "sb_publishable_p4txIwFAq-DdkBYGoySibA_crrn0iV5",
-  "version": "202612091411"
+  "version": "202612091703"
 };

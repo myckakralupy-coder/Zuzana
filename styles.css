@@ -408,3 +408,21 @@ dl.kv dt{color:var(--muted);font-weight:600}dl.kv dd{margin:0}
 .ev-when .field{margin:6px 0}
 .modal{text-align:left}
 .pt-search{flex:1 1 220px}
+
+/* deník přínosu a spolupráce */
+.c-admin{--c:#2E6F62;--cl:#E2EFEA}.c-podklady{--c:#3B5BA9;--cl:#EAF0FB}.c-zachyceno{--c:#B54708;--cl:#FEF1E2}
+.c-zrychleni{--c:#7A4E86;--cl:#F4ECF7}.c-pacient{--c:#B83280;--cl:#FCEAF4}.c-dik{--c:#8A5A00;--cl:#FFF4D6}
+.win-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.win-cat{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left}
+.win-cat svg{color:var(--c)}.win-cat.on{background:var(--cl);border-color:var(--c);color:var(--ink)}
+.win-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.win-stats div{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--accent-ll)}
+.win-stats b{font-size:22px;line-height:1.2}.win-stats span{font-size:12.5px;color:var(--muted)}
+.chip.win-chip{background:var(--cl);color:var(--c)}
+.win-list{display:flex;flex-direction:column;gap:6px}
+.win-row{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;border:1px solid var(--line2);cursor:pointer}
+.win-row:hover{background:var(--accent-ll)}
+.win-ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--cl);color:var(--c)}
+.win-summary{white-space:pre-wrap;font:inherit;font-size:13.5px;background:#F7F9F8;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0 0}
+.contact .collab{display:flex;gap:6px;align-items:flex-start;background:var(--accent-ll);border-radius:8px;padding:6px 8px;margin:6px 0}
+@media (max-width:420px){.win-cats{grid-template-columns:1fr}}

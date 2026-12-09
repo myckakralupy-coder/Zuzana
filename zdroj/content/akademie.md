@@ -518,3 +518,62 @@
 + Zavolám nebo se zastavím osobně, případně oslovím garanta a při ohrožení lhůty to řeknu nadřízené.
 - Rozhodnu sama, co dál.
 = Změň kanál a eskaluj včas. [[lekar-nereaguje]]
+
+## Modul: Nová role – aby tě brali jako pomoc
+@id m-prijeti
+@popis Jak získat lékaře bez tlaku: brát jim práci z ruky, komunikovat krátce a ukázat přínos.
+@lekce prace-navic, predstaveni-lekari, rozhovor-co-zdrzuje, rychle-vyhry, komunikace-lekar, namitky-lekaru, strom-lekar-odmita, spojenci, ukazat-prinos, sumpl-na-vsechno, beru-si-to-osobne
+
+? Proč lékaři novou koordinátorku často berou jako práci navíc?
+- Protože koordinátorku nepotřebují.
++ Nevědí přesně, co dělá, a bojí se další administrativy a kontroly.
+- Protože jim to nařídilo ministerstvo.
+= Obava je z formulářů a vyrušování, ne z tebe. Proto začni tím, co jim ubereš. [[prace-navic]]
+
+? Kde je nejlepší začít?
+- Na velké poradě, kde vysvětlíš roli všem najednou.
++ U jednoho dvou lékařů, kteří jsou otevření, a jedné konkrétní věci.
+- U lékaře, který je nejvíc proti.
+= Malý úspěch u spojenců se rozkřikne. Přesvědčování odpůrců na začátku stojí hodně sil. [[spojenci]]
+
+? Jak se představíš lékaři?
+- Přečtu mu celou náplň své práce.
+- Řeknu mu, co mi musí posílat.
++ Jednou větou řeknu, co mu vezmu z ruky, a zeptám se, co ho nejvíc zdržuje.
+= Začni jeho prospěchem a otázkou. Stačí mi kód pacienta a co je potřeba. [[predstaveni-lekari]]
+
+? Lékař řekne: „Na to nemám čas.“ Co odpovíš?
+- „Musíte si ho najít, je to povinné.“
++ „Právě proto tu jsem. Potřebuju od vás jen kód pacienta a co je potřeba, zbytek zařídím.“
+- Nic, odejdu a už se neozvu.
+= Souhlas s pocitem a nabídka konkrétní úlevy. Žádný tlak. [[namitky-lekaru]]
+
+? Která zpráva lékaři je nejlepší?
+- „Dobrý den, mohl byste se mi ozvat ohledně pacienta?“
++ „MA-012: objednat CT na čtvrtek? Stačí ano/ne do 14:00.“
+- Dlouhý e-mail se vším, co se u pacienta stalo za týden.
+= Jedna věc, kód, otázka ano/ne a do kdy. Organizační věci navrhuješ sama. [[komunikace-lekar]]
+
+? Co nepatří mezi „rychlé výhry“?
+- Podklady na onkoboard kompletní den předem.
+- Shánění externích výsledků a snímků.
++ Nový formulář, který budou lékaři vyplňovat.
+= Výhra ubírá práci, ne přidává. Formulář navíc je přesně to, čeho se lékaři bojí. [[rychle-vyhry]]
+
+? Jak nejlépe ukázat, že pomáháš?
+- Upozornit vedení, kteří lékaři nespolupracují.
++ Jednou měsíčně krátké shrnutí s čísly, příběhem bez jmen a poděkováním lékařům.
+- Počkat, až si toho někdo všimne sám.
+= Přínos, který není vidět, jako by nebyl. Poděkování lékařům buduje vztah. [[ukazat-prinos]]
+
+? Posílají ti úkoly, které s koordinací nesouvisí, a nestíháš lhůty. Co uděláš?
+- Udělám všechno, abych byla užitečná.
++ Slušně odmítnu, nabídnu, kdo to řeší, a domluvím s nadřízenou, co k roli patří.
+- Začnu dělat přesčasy.
+= Z „šuplíku na všechno“ se rychle vyhoří. Dělej výborně to, co k roli patří. [[sumpl-na-vsechno]]
+
+? Lékař tě na chodbě odbyde. Co je nejlepší reakce?
+- Vzít si to osobně a už ho neoslovovat.
++ Neber to osobně, zeptej se, kdy a jak se mu ozvat, a zkus to jindy.
+- Stěžovat si u primáře.
+= Většinou jde o nevhodnou chvíli, ne o tebe. [[beru-si-to-osobne]]

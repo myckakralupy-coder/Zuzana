@@ -3,6 +3,7 @@ import { html, useState, useData, Icon, Card, Empty, nav } from './h.js';
 import { CalRow, EventEditor } from './kalendar.js';
 import { PhoneSetupCard } from './telefon.js';
 import { collectItems, semCls } from '../agenda.js';
+import { WinCard } from './prinos.js';
 import * as store from '../store.js';
 import { groupNotes, notes, NoteRow, NoteEditor, QuickAdd } from './zapisnik.js';
 import { LogEditor } from './excel.js';
@@ -71,6 +72,7 @@ export function DnesPage() {
         <${Card} title="Kontakty" icon="phone" action=${html`<button class="btn sm primary" onClick=${() => setLog(true)}><${Icon} n="plus" s=${16} /> Zapsat kontakt</button>`}>
           <p class="muted small">${pendingLogs ? html`${pendingLogs} kontaktů čeká na přenos do Excelu. <a href="#/excel">Přenést</a>` : 'Všechny zapsané kontakty jsou v Excelu.'}</p>
         </${Card}>
+        <${WinCard} />
       </div>
       <div class="col">
         <${TodayCalendar} />
