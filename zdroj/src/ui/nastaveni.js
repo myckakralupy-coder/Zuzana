@@ -7,6 +7,8 @@ import { HOSP_NUMBERS, HOSP_GROUPS, lineToPhone, telHref } from '../kb/numbers.j
 import { PROFILE_DEFAULTS } from '../data/templates.js';
 import { fmtWhen, fmtDate } from '../util.js';
 import { getKB } from '../kb/load.js';
+import { NotifyControl, InstallButton } from './telefon.js';
+import { notifyCfg } from '../agenda.js';
 
 const settings = () => store.single('settings') || {};
 
@@ -56,15 +58,11 @@ function SyncCard() {
 }
 
 function NotifyCard() {
-  const [st, setSt] = useState(engine.pushSupport());
-  const [busy, setBusy] = useState(false);
-  const enable = async () => { setBusy(true); try { const r = await engine.enablePush(); engine.toast(r === 'push' ? 'Upozornění zapnutá i na pozadí' : 'Upozornění zapnutá, když je aplikace otevřená'); } catch (e) { engine.toast(e.message, 'warn'); } setSt(engine.pushSupport()); setBusy(false); };
-  return html`<${Card} title="Upozornění na upomínky" icon="bell">
-    ${st === 'unsupported' ? html`<p>Tento prohlížeč upozornění nepodporuje. Na iPhonu nejdřív přidej aplikaci na plochu (viz Instalace) a otevři ji odtamtud.</p>`
-      : st === 'granted' ? html`<p>Upozornění jsou povolená. ${engine.hasServer ? 'Upomínky přijdou i při zavřené aplikaci.' : 'Bez serveru přijdou jen při otevřené aplikaci.'}</p>
-        <div class="row gap-s"><button class="btn" onClick=${() => engine.testNotification()}>Vyzkoušet</button>${engine.hasServer && html`<button class="btn ghost" onClick=${enable} disabled=${busy}>Obnovit na tomto zařízení</button>`}</div>`
-      : st === 'denied' ? html`<p>Upozornění jsou v prohlížeči zakázaná. Povol je v nastavení prohlížeče nebo telefonu pro tuto stránku.</p>`
-      : html`<p>Zapni upozornění, ať ti upomínky přijdou do telefonu nebo počítače. Na server jde jen čas upomínky, ne její text.</p><button class="btn primary" onClick=${enable} disabled=${busy}>Zapnout upozornění</button>`}
+  const c = notifyCfg();
+  const on = Object.entries(c.types).filter(([, v]) => v).length;
+  return html`<${Card} title="Upozornění" icon="bell" action=${html`<a class="btn sm primary" href="#/nastaveni/upozorneni">Nastavit</a>`}>
+    <${NotifyControl} />
+    <p class="muted small mt-s">Chodí ${c.from}–${c.to}${c.workdaysOnly ? ', pracovní jen v pracovní dny' : ''} · zapnuté druhy: ${on} ze 3${c.silent ? ' · tichá' : ''}.</p>
   </${Card}>`;
 }
 
@@ -135,7 +133,8 @@ function SecModal({ kind, onClose }) {
 }
 
 function InstallCard() {
-  return html`<${Card} title="Instalace do telefonu a počítače" icon="download">
+  return html`<${Card} title="Instalace do telefonu a počítače" icon="mobile">
+    <div class="mb"><${InstallButton} /></div>
     <ul class="install">
       <li><b>iPhone:</b> otevři adresu aplikace v Safari → tlačítko Sdílet → Přidat na plochu. Upozornění fungují jen z ikony na ploše.</li>
       <li><b>Android:</b> v Chrome menu ⋮ → Nainstalovat aplikaci (nebo Přidat na plochu).</li>

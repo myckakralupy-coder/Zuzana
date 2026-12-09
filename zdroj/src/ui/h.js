@@ -66,6 +66,16 @@ const P = {
   cards: 'M4 7h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM7 3h13a2 2 0 0 1 2 2v11',
   menu: 'M3 6h18M3 12h18M3 18h18',
   logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  cal: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+  user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+  repeat: 'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
+  flag: 'M4 22v-7M4 15V3h13l-2.5 6L17 15Z',
+  home: 'M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9',
+  mobile: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2',
+  share: 'M12 3v12M8 7l4-4 4 4M7 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1',
+  plussq: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 8v8M8 12h8',
+  dots: 'M12 5h.01M12 12h.01M12 19h.01',
+  moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z',
 };
 export function Icon({ n, s = 20, fill = false, cls = '' }) {
   return html`<svg class=${'ic ' + cls} width=${s} height=${s} viewBox="0 0 24 24" fill=${fill ? 'currentColor' : 'none'}
@@ -82,7 +92,7 @@ export function Modal({ title, onClose, children, wide = false, footer = null })
   }, []);
   return html`<div class="modal-back" onClick=${(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
     <div class=${'modal' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-label=${title}>
-      <div class="modal-head"><h2>${title}</h2>${onClose && html`<button class="icon-btn" onClick=${onClose} aria-label="Zavřít"><${Icon} n="x" /></button>`}</div>
+      <div class="modal-head"><h2>${title}</h2>${onClose && html`<button type="button" class="icon-btn" onClick=${onClose} aria-label="Zavřít"><${Icon} n="x" /></button>`}</div>
       <div class="modal-body">${children}</div>
       ${footer && html`<div class="modal-foot">${footer}</div>`}
     </div></div>`;

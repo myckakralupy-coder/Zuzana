@@ -9,8 +9,12 @@ const clean = (v) => (v == null ? '' : String(v).replace(RC_RE, '[RČ odstraněn
 const norm = (s) => String(s == null ? '' : s).trim().toLowerCase();
 
 function toDate(v) {
-  if (v instanceof Date && !isNaN(v)) return v;
-  if (typeof v === 'number' && v > 20000 && v < 80000) return new Date(Math.round((v - 25569) * 86400000));
+  // Excel ukládá čas jako zlomek dne – kvůli zaokrouhlení vychází např. 12:59:59,999 místo 13:00 → zaokrouhlit na minutu.
+  if (v instanceof Date && !isNaN(v)) return new Date(Math.round(v.getTime() / 60000) * 60000);
+  if (typeof v === 'number' && v > 20000 && v < 80000) {
+    const u = new Date(Math.round((v - 25569) * 1440) * 60000); // sériové číslo = místní čas bez časového pásma
+    return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes());
+  }
   if (typeof v === 'string') {
     const m = v.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
     if (m) return new Date(+m[3], +m[2] - 1, +m[1]);

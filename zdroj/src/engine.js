@@ -8,6 +8,7 @@ import {
 } from './crypto.js';
 import { debounce, nowISO, download, toDateInput } from './util.js';
 import { CONFIG } from './config.js';
+import { buildPlan, notifyCfg, notifyText } from './agenda.js';
 
 export const hasServer = server.hasServer;
 export const state = {
@@ -18,10 +19,12 @@ export const state = {
   needsLogin: false,          // server odhlásil (vypršelo přihlášení) – data jdou dál používat
   toast: null,
   pendingRecovery: null,      // záchranný klíč, který je potřeba ukázat (jednou)
+  updateReady: false,         // service worker nainstaloval novou verzi
 };
 const ls = new Set();
 export const onState = (fn) => { ls.add(fn); return () => ls.delete(fn); };
 function setState(patch) { Object.assign(state, patch); for (const fn of ls) fn(); }
+export function markUpdate() { setState({ updateReady: true }); }
 export function toast(text, kind = 'ok') {
   setState({ toast: { text, kind, at: Date.now() } });
   setTimeout(() => { if (state.toast && Date.now() - state.toast.at >= 3900) setState({ toast: null }); }, 4000);
@@ -187,14 +190,14 @@ export async function syncNow() {
       await server.push(dirty);
       await store.markClean(dirty.map((r) => r.id), dirty);
     }
-    await syncReminders();
+    await refreshReminders(true);
     const since = (await meta.get('lastPullAt')) || '1970-01-01T00:00:00Z';
     const overlap = new Date(new Date(since).getTime() - 5 * 60000).toISOString();
     const rows = await server.pull(overlap);
     let changed = false, maxAt = since;
     for (const r of rows) { if (await store.applyRemote(r)) changed = true; if (r.updated_at > maxAt) maxAt = r.updated_at; }
     await meta.set('lastPullAt', maxAt);
-    if (changed) store.emit();
+    if (changed) { store.emit(); await refreshReminders(true); }
     const pending = (await store.dirtyRows()).length;
     setState({ sync: { status: 'ok', lastAt: nowISO(), error: null, pending } });
   } catch (e) {
@@ -208,40 +211,57 @@ export async function syncNow() {
 }
 const syncSoon = debounce(syncNow, 1500);
 
-async function syncReminders() {
+/**
+ * Plán upozornění: kdy má které upozornění opravdu přijít (povolené hodiny, druhy, víkendy).
+ * Ukládá se i do zařízení pro service worker; na server jdou jen časy (toServer = true při synchronizaci).
+ */
+export async function refreshReminders(toServer = false) {
+  if (state.phase !== 'ready') return;
+  const cfg = notifyCfg();
+  const plan = buildPlan(cfg);
+  await meta.set('notifyPlan', { at: plan, silent: !!cfg.silent });
+  if (!toServer || !hasServer) return;
   const sent = (await meta.get('remindersSent')) || {};
-  const want = {};
-  for (const n of store.all('note')) if (n.remindAt && !n.done) want[n.id] = n.remindAt;
-  const up = Object.entries(want).filter(([id, at]) => sent[id] !== at).map(([id, at]) => ({ id, at }));
-  const gone = Object.keys(sent).filter((id) => !want[id]);
+  const up = Object.entries(plan).filter(([id, at]) => sent[id] !== at).map(([id, at]) => ({ id, at }));
+  const gone = Object.keys(sent).filter((id) => !plan[id]);
   await server.upsertReminders(up);
   await server.deleteReminders(gone);
-  await meta.set('remindersSent', want);
+  await meta.set('remindersSent', plan);
 }
+const planSoon = debounce(() => refreshReminders(false).catch(() => {}), 800);
 
 // --- upomínky, když je aplikace otevřená (na pozadí je hlídá server a service worker)
 async function checkDue() {
   if (state.phase !== 'ready') return;
+  const cfg = notifyCfg();
+  const plan = buildPlan(cfg);
   const notified = (await meta.get('notified')) || {};
   const now = Date.now();
-  const due = store.all('note').filter((n) => n.remindAt && !n.done && new Date(n.remindAt).getTime() <= now + 30000 && notified[n.id] !== n.remindAt);
+  const due = [];
+  for (const [id, at] of Object.entries(plan)) {
+    const t = new Date(at).getTime();
+    if (t <= now + 30000 && t > now - 26 * 3600000 && notified[id] !== at) { const o = store.get(id); if (o) due.push(o); notified[id] = at; }
+  }
   if (!due.length) return;
-  for (const n of due) notified[n.id] = n.remindAt;
   await meta.set('notified', notified);
-  const title = due.length === 1 ? (n0(due[0])) : `${due.length} upomínky`;
-  toast('Upomínka: ' + title, 'remind');
+  toast((due.length === 1 ? 'Upomínka: ' + notifyText(due[0]) : `${due.length} upomínky – podívej se do zápisníku`), 'remind');
   if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
     const reg = await navigator.serviceWorker.ready;
-    for (const n of due.slice(0, 3)) {
-      reg.showNotification('Zuzčin den', { body: n0(n), tag: n.id, data: { id: n.id }, icon: 'icons/icon-192.png', badge: 'icons/badge-72.png' });
+    for (const o of due.slice(0, 4)) {
+      reg.showNotification('Zuzčin den', { body: notifyText(o), tag: o.id, data: { open: openFor(o) }, silent: !!cfg.silent, icon: 'icons/icon-192.png', badge: 'icons/badge-72.png' });
     }
   }
 }
-const n0 = (n) => (n.title || n.text || 'Upomínka').split('\n')[0].slice(0, 120) + (n.patient ? ` (${n.patient})` : '');
+export function openFor(o) {
+  if (o.type === 'event') return '#/kalendar?d=' + toDateInput(new Date(o.start));
+  if (o.patient) return '#/pacient/' + o.patient;
+  return o.personal ? '#/zapisnik?f=osobni' : '#/zapisnik';
+}
 
 let timers = [];
 function afterUnlock() {
-  store.setChangeHook(syncSoon);
+  store.setChangeHook(() => { syncSoon(); planSoon(); });
+  planSoon();
   timers.forEach(clearInterval);
   timers = [setInterval(checkDue, 30000), setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000)];
   checkDue();
@@ -267,12 +287,22 @@ export async function enablePush() {
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes });
   await server.savePushSubscription(sub);
-  await syncReminders().catch(() => {});
+  await refreshReminders(true).catch(() => {});
   return 'push';
 }
 export async function testNotification() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') throw new Error('Upozornění zatím nejsou zapnutá.');
   const reg = await navigator.serviceWorker.ready;
-  await reg.showNotification('Zuzčin den', { body: 'Takhle bude vypadat upomínka.', icon: 'icons/icon-192.png', badge: 'icons/badge-72.png', tag: 'test' });
+  await reg.showNotification('Zuzčin den', { body: 'Takhle bude vypadat upomínka. ✓', icon: 'icons/icon-192.png', badge: 'icons/badge-72.png', tag: 'test', silent: !!notifyCfg().silent });
+}
+/** Vypnout upozornění na tomto zařízení (zruší odběr; povolení v prohlížeči zůstává). */
+export async function disablePush() {
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if (sub) { try { await server.deletePushSubscription(sub.endpoint); } catch (e) { /* */ } await sub.unsubscribe(); }
+}
+export async function pushSubscribed() {
+  try { const reg = await navigator.serviceWorker.ready; return !!(await reg.pushManager.getSubscription()); } catch (e) { return false; }
 }
 
 // --- zálohy

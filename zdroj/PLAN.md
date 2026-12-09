@@ -48,3 +48,18 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
       → build: ZD_SUPABASE_URL=… ZD_SUPABASE_KEY=… node build.mjs
 - [x] Task 24: GitHub Pages HOTOVO: https://myckakralupy-coder.github.io/Zuzana/ (repo myckakralupy-coder/Zuzana, main, root = dist/, zdroje v zdroj/). Pozor: stejný origin jako jiná aplikace uživatele (mycka-app) – doporučen samostatný origin.
 - Nasazení nové verze: v zapp ZD_SUPABASE_URL=https://xmooikwmmnzpqwfckflg.supabase.co ZD_SUPABASE_KEY=sb_publishable_p4txIwFAq-DdkBYGoySibA_crrn0iV5 node build.mjs → zkopírovat dist/. do /home/claude/zuzana, zdroje do zuzana/zdroj, commit, push main.
+
+## 9. 12. 2026 – kalendář, pacienti, osobní, upozornění, instalace (Task 28–33)
+- Nová logika `src/agenda.js`: druhy termínů (EVENT_CATS, barvy c-*), `collectItems(from,to,{types,code})` (event + note s remindAt + Excel: další krok, MDT, vyšetření; duplicita app×Excel se skryje),
+  `patientIndex()`, opakování (`nextOccurrence`, repeat: den|pracden|tyden|mesic), plán upozornění (`notifyCfg` ze settings.notify {from,to,workdaysOnly,silent,types{prace,terminy,osobni}},
+  `shiftIntoWindow`, `notifyAt`, `buildPlan`, `notifyText`). Testy logiky: bundle esbuild → /tmp/agenda-test/t.mjs (22 kontrol).
+- Položky: `event` {personal, cat, title, patient, start, allDay, place, text, remindBefore, remindAt}; `note` navíc {personal, repeat, popup}; `patient` {code, archived}.
+- UI: `ui/kalendar.js` (#/kalendar?v=mesic|tyden|seznam&d=YYYY-MM-DD&p=kód; CalRow, EventEditor), `ui/pacienti.js` (#/pacienti, #/pacient/KÓD; vyskakovací poznámky = note.popup),
+  `ui/telefon.js` (InstallButton/InstallHelp, NotifyButton/NotifyControl, PhoneSetupCard na Dnes, #/nastaveni/upozorneni, UpdateBanner), `src/install.js` (beforeinstallprompt).
+  Navigace: mobil Dnes · Kalendář · Pacienti · Zápisník · Další (Příručka v Další + lupa nahoře).
+- Upozornění: engine `refreshReminders(toServer)` → meta 'notifyPlan' {at:{id:iso}, silent} + server reminders (časy už posunuté do povolených hodin);
+  SW čte plán, rozšifruje položku (cachedKey) a ukáže text; víc pushů naráz → tiché obnovení; bez plánu fallback na staré chování.
+- Excel import: časy zaokrouhlené na minutu (12:59:59,999 → 13:00).
+- Excel v2.1 (/home/claude/out/Koordinace_onko_Motol_v2_1.xlsx): Vyšetření → Pracoviště = Seznamy N + Adresář s rolí „Objednávání“ (Adresář!M pomocný, Seznamy!AB auto, seznam_pracoviste_vys).
+- Allowlist: + m.meskan@gmail.com (uživatel, vlastní trezor).
+- Test UI: tools/e2e-kalendar.py s vymyšleným sešitem /tmp/zd-test/test_v21.xlsx (tvoří /home/claude/xlsfix/make_test.py), screenshoty /tmp/shots2.

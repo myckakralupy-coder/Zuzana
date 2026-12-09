@@ -1,5 +1,8 @@
 // Obrazovka Dnes: rychlý zápis, upomínky, přehled z Excelu, krize, otázka dne.
 import { html, useState, useData, Icon, Card, Empty, nav } from './h.js';
+import { CalRow, EventEditor } from './kalendar.js';
+import { PhoneSetupCard } from './telefon.js';
+import { collectItems, semCls } from '../agenda.js';
 import * as store from '../store.js';
 import { groupNotes, notes, NoteRow, NoteEditor, QuickAdd } from './zapisnik.js';
 import { LogEditor } from './excel.js';
@@ -17,7 +20,22 @@ function excelAttention(snap) {
   const exams = snap.exams.filter((x) => x.termin && new Date(x.termin) >= today && new Date(x.termin) < soon).sort((a, b) => a.termin.localeCompare(b.termin));
   return { list, mdt, exams, open: open.length };
 }
-const semCls = (s) => (/ČERVEN/i.test(s) ? 'red' : /ORANŽ/i.test(s) ? 'orange' : /ZELEN/i.test(s) ? 'green' : '');
+
+/** Dnešní termíny pacientů a osobní termíny (úkoly jsou v kartě Upomínky). */
+function TodayCalendar() {
+  const [ev, setEv] = useState(null);
+  const t0 = startOfDay(), t1 = addDays(t0, 1), t2 = addDays(t0, 2);
+  const only = { types: { terminy: true, ukoly: false, osobni: true } };
+  const today = collectItems(t0, t1, only), tomorrow = collectItems(t1, t2, only);
+  const open = (it) => (it.source === 'event' ? setEv({ event: it.ref }) : nav('/pacient/' + it.code));
+  return html`<${Card} title="Dnes v kalendáři" icon="cal" action=${html`<a class="btn sm ghost" href="#/kalendar">Kalendář</a>`}>
+    ${today.length ? html`<div class="cal-list">${today.map((it) => html`<${CalRow} key=${it.key} it=${it} onOpen=${open} />`)}</div>`
+      : html`<p class="muted small">Dnes žádné termíny.</p>`}
+    ${tomorrow.length > 0 && html`<p class="muted small mt-s">Zítra: ${tomorrow.slice(0, 4).map((it) => (it.allDay ? '' : `${it.at.getHours()}:${String(it.at.getMinutes()).padStart(2, '0')} `) + (it.code ? it.code + ' ' : '') + it.title).join(' · ')}${tomorrow.length > 4 ? ` a další ${tomorrow.length - 4}` : ''}</p>`}
+    <button class="btn sm ghost mt-s" onClick=${() => setEv({ preset: {} })}><${Icon} n="plus" s=${16} /> Termín</button>
+    ${ev && html`<${EventEditor} event=${ev.event || null} preset=${ev.preset || {}} onClose=${() => setEv(null)} />`}
+  </${Card}>`;
+}
 
 export function DnesPage() {
   useData();
@@ -39,6 +57,7 @@ export function DnesPage() {
     <form class="search-box mb" onSubmit=${(e) => { e.preventDefault(); nav('/prirucka?q=' + encodeURIComponent(q)); }}>
       <${Icon} n="search" /><input type="search" value=${q} onInput=${(e) => setQ(e.target.value)} placeholder="Co se děje? Hledej v příručce…" aria-label="Hledat v příručce" />
     </form>
+    <${PhoneSetupCard} />
     <div class="dash">
       <div class="col">
         <${Card} title="Zapiš si" icon="note"><${QuickAdd} /></${Card}>
@@ -54,16 +73,17 @@ export function DnesPage() {
         </${Card}>
       </div>
       <div class="col">
+        <${TodayCalendar} />
         <${Card} title="Z Excelu" icon="table" action=${html`<a class="btn sm ghost" href="#/excel">${snap ? 'Načíst znovu' : 'Načíst Excel'}</a>`}>
           ${!snap ? html`<${Empty} icon="table" title="Přehled zatím není">Načti Excel koordinace. Do aplikace se přenesou jen kódy pacientů a stav koordinace.</${Empty}>`
           : html`<p class="muted small">Načteno ${fmtWhen(snap.importedAt)} · otevřených ${ex.open}</p>
-            ${ex.list.length ? html`<div class="pt-list">${ex.list.slice(0, 12).map((p) => html`<div class="pt">
-              <span class="code">${p.code}</span>${p.ft && html`<span class="chip red">FT</span>`}${p.semafor && html`<span class=${'sem ' + semCls(p.semafor)} title=${p.semafor} />`}
+            ${ex.list.length ? html`<div class="pt-list">${ex.list.slice(0, 12).map((p) => html`<div class="pt clickable" role="button" tabIndex="0" onClick=${() => nav('/pacient/' + p.code)}>
+              <a class="code" href=${'#/pacient/' + p.code}>${p.code}</a>${p.ft && html`<span class="chip red">FT</span>`}${p.semafor && html`<span class=${'sem ' + semCls(p.semafor)} title=${p.semafor} />`}
               <div class="grow"><div>${p.dalsi || p.faze}</div>${p.upoz && html`<div class="muted small">${p.upoz}</div>`}</div>
               <span class="small">${p.termin ? fmtWhen(p.termin, false) : html`<span class="red">bez termínu</span>`}</span></div>`)}</div>`
               : html`<p>Nic naléhavého. 👍</p>`}
-            ${ex.mdt.length > 0 && html`<h4>Onkoboard tento týden</h4><div class="row wrap gap-s">${ex.mdt.map((p) => html`<span class="chip">${p.code} · ${fmtWhen(p.mdt, false)}${p.podklady === 'Ano' ? ' ✓' : ''}</span>`)}</div>`}
-            ${ex.exams.length > 0 && html`<h4>Vyšetření dnes a zítra</h4><div class="pt-list">${ex.exams.map((x) => html`<div class="pt"><span class="code">${x.code}</span><div class="grow">${x.typ}${x.prac && html`<span class="muted small"> · ${x.prac}</span>`}</div><span class="small">${fmtWhen(x.termin)}</span></div>`)}</div>`}`}
+            ${ex.mdt.length > 0 && html`<h4>Onkoboard tento týden</h4><div class="row wrap gap-s">${ex.mdt.map((p) => html`<a class="chip link" href=${'#/pacient/' + p.code}>${p.code} · ${fmtWhen(p.mdt, false)}${p.podklady === 'Ano' ? ' ✓' : ''}</a>`)}</div>`}
+            ${ex.exams.length > 0 && html`<h4>Vyšetření dnes a zítra</h4><div class="pt-list">${ex.exams.map((x) => html`<div class="pt"><a class="code" href=${'#/pacient/' + x.code}>${x.code}</a><div class="grow">${x.typ}${x.prac && html`<span class="muted small"> · ${x.prac}</span>`}</div><span class="small">${fmtWhen(x.termin)}</span></div>`)}</div>`}`}
         </${Card}>
         <${QuestionOfDay} />
       </div>

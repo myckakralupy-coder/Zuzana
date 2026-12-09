@@ -36,35 +36,80 @@ const rq = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result);
 const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const ICON = { icon: 'icons/icon-192.png', badge: 'icons/badge-72.png' };
 
+const pad = (n) => String(n).padStart(2, '0');
+function textOf(o) {
+  let t = (o.title || o.text || 'Upomínka').split('\n')[0].slice(0, 110);
+  if (o.type === 'event') { const s = new Date(o.start); t = (o.allDay ? 'Dnes: ' : `${s.getHours()}:${pad(s.getMinutes())} `) + t + (o.place ? ' · ' + o.place : ''); }
+  return t + (o.patient ? ` (${o.patient})` : '');
+}
+function openOf(o) {
+  if (o.type === 'event') { const d = new Date(o.start); return `#/kalendar?d=${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  if (o.patient) return '#/pacient/' + o.patient;
+  return o.personal ? '#/zapisnik?f=osobni' : '#/zapisnik';
+}
+async function decryptItem(key, it) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(it.iv), additionalData: new TextEncoder().encode(it.id) }, key, b64d(it.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+// Push přijde bez obsahu. Co ukázat, rozhoduje plán upozornění v zařízení (meta 'notifyPlan': id → čas),
+// text se rozšifruje tady, jen když je zařízení odemčené na trvalo. Jinak obecná upomínka.
 async function showDue() {
-  let shown = 0;
+  let shown = 0, recent = false;
   try {
     const db = await idb();
-    const keyRow = await rq(db.transaction('meta').objectStore('meta').get('cachedKey'));
-    const notRow = await rq(db.transaction('meta').objectStore('meta').get('notified'));
+    const get = (st, k) => rq(db.transaction(st).objectStore(st).get(k));
+    const keyRow = await get('meta', 'cachedKey');
+    const planRow = await get('meta', 'notifyPlan');
+    const notRow = await get('meta', 'notified');
+    const lastRow = await get('meta', 'lastShownAt');
     const notified = (notRow && notRow.v) || {};
+    const plan = planRow && planRow.v && planRow.v.at;
+    const silent = !!(planRow && planRow.v && planRow.v.silent);
+    const now = Date.now();
+    recent = !!(lastRow && now - lastRow.v < 120000);
     if (keyRow && keyRow.v) {
-      const items = await rq(db.transaction('items').objectStore('items').getAll());
-      const now = Date.now();
-      for (const it of items) {
-        if (it.deleted || !it.ct) continue;
-        let o;
-        try {
-          const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(it.iv), additionalData: new TextEncoder().encode(it.id) }, keyRow.v, b64d(it.ct));
-          o = JSON.parse(new TextDecoder().decode(pt));
-        } catch (e) { continue; }
-        if (o.type !== 'note' || o.done || !o.remindAt) continue;
-        const t = new Date(o.remindAt).getTime();
-        if (t <= now + 90000 && t > now - 12 * 3600000 && notified[o.id] !== o.remindAt) {
-          const body = (o.title || o.text || 'Upomínka').split('\n')[0].slice(0, 120) + (o.patient ? ` (${o.patient})` : '');
-          await self.registration.showNotification('Zuzčin den', { body, tag: o.id, data: { open: '#/zapisnik' }, ...ICON });
-          notified[o.id] = o.remindAt; shown++;
+      if (plan) {
+        for (const [id, at] of Object.entries(plan)) {
+          const t = new Date(at).getTime();
+          if (t > now + 90000 || t <= now - 26 * 3600000 || notified[id] === at) continue;
+          const it = await get('items', id);
+          if (!it || it.deleted || !it.ct) continue;
+          let o;
+          try { o = await decryptItem(keyRow.v, it); } catch (e) { continue; }
+          if (o.done) continue;
+          await self.registration.showNotification('Zuzčin den', { body: textOf(o), tag: o.id, data: { open: openOf(o) }, silent, ...ICON });
+          notified[id] = at; shown++;
+        }
+      } else {
+        // starší data bez plánu: upomínky ze zápisníku podle jejich času
+        const items = await rq(db.transaction('items').objectStore('items').getAll());
+        for (const it of items) {
+          if (it.deleted || !it.ct) continue;
+          let o;
+          try { o = await decryptItem(keyRow.v, it); } catch (e) { continue; }
+          if (o.type !== 'note' || o.done || !o.remindAt) continue;
+          const t = new Date(o.remindAt).getTime();
+          if (t <= now + 90000 && t > now - 12 * 3600000 && notified[o.id] !== o.remindAt) {
+            await self.registration.showNotification('Zuzčin den', { body: textOf(o), tag: o.id, data: { open: openOf(o) }, ...ICON });
+            notified[o.id] = o.remindAt; shown++;
+          }
         }
       }
-      const t = db.transaction('meta', 'readwrite'); t.objectStore('meta').put({ k: 'notified', v: notified });
+      const t = db.transaction('meta', 'readwrite');
+      t.objectStore('meta').put({ k: 'notified', v: notified });
+      if (shown) t.objectStore('meta').put({ k: 'lastShownAt', v: now });
     }
   } catch (e) { /* zařízení je zamčené nebo databáze není – ukáže se obecná upomínka */ }
-  if (!shown) await self.registration.showNotification('Zuzčin den', { body: 'Máš upomínku. Otevři zápisník.', tag: 'zd-remind', data: { open: '#/zapisnik' }, ...ICON });
+  if (shown) return;
+  // Víc upomínek ve stejnou chvíli = víc pushů: ty další jen tiše obnoví už ukázané upozornění.
+  const open = recent ? await self.registration.getNotifications() : [];
+  if (open.length) {
+    const n = open[open.length - 1];
+    await self.registration.showNotification(n.title, { body: n.body, tag: n.tag, data: n.data, silent: true, ...ICON });
+  } else {
+    await self.registration.showNotification('Zuzčin den', { body: 'Máš upomínku. Otevři aplikaci.', tag: 'zd-remind', data: { open: '#/' }, ...ICON });
+  }
 }
 self.addEventListener('push', (e) => { e.waitUntil(showDue()); });
 self.addEventListener('notificationclick', (e) => {

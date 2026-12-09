@@ -3,6 +3,8 @@ import { html, useState, Icon, Field, Segmented } from './h.js';
 import * as engine from '../engine.js';
 import { copyText } from '../util.js';
 import { PROFILE_DEFAULTS } from '../data/templates.js';
+import { InstallButton } from './telefon.js';
+import { platform, isStandalone } from '../install.js';
 
 const MIN = 10;
 function strength(p) {
@@ -69,6 +71,9 @@ export function SetupScreen() {
     ${err && html`<p class="err">${err}</p>`}
     <button class="btn primary wide" disabled=${busy}>${busy ? 'Chvilku…' : mode === 'novy' ? 'Založit trezor' : mode === 'prihlasit' ? 'Přihlásit' : 'Obnovit přístup'}</button>
     <p class="muted small center mt">V aplikaci jsou jen kódy pacientů. Jména, rodná čísla a diagnózy zůstávají v Excelu.</p>
+    ${platform() !== 'desktop' && !isStandalone() && html`<div class="setup-install">
+      <p class="small"><b>Tip:</b> nejdřív si aplikaci přidej na plochu a přihlas se až v ní. Na iPhonu jinak nepůjdou upozornění.</p>
+      <${InstallButton} cls="btn" small /></div>`}
   </form></div>`;
 }
 
