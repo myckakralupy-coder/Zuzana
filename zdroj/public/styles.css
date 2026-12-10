@@ -426,3 +426,20 @@ dl.kv dt{color:var(--muted);font-weight:600}dl.kv dd{margin:0}
 .win-summary{white-space:pre-wrap;font:inherit;font-size:13.5px;background:#F7F9F8;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0 0}
 .contact .collab{display:flex;gap:6px;align-items:flex-start;background:var(--accent-ll);border-radius:8px;padding:6px 8px;margin:6px 0}
 @media (max-width:420px){.win-cats{grid-template-columns:1fr}}
+
+/* spolupráce v Adresáři a Šablonách */
+.chip.stage{gap:6px;background:#F0F2F1;color:var(--ink2)}.chip.stage i{width:8px;height:8px;border-radius:50%;background:#9AA8A1;display:inline-block}
+.st-zaciname{--sc:#B7791F}.st-spolupracujeme{--sc:#2E7D4F}.st-spojenec{--sc:#2E6F62}.st-nic{--sc:#9AA8A1}
+.chip.stage.st-zaciname{background:#FFF4D6;color:#7A5200}.chip.stage.st-spolupracujeme{background:#E6F4EC;color:#1E5E3A}.chip.stage.st-spojenec{background:var(--accent-l);color:var(--accent-d)}
+.chip.stage i{background:var(--sc)}
+.stage-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stage-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;text-align:left}
+.stage-btn b{font-size:20px;line-height:1.1}.stage-btn span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.stage-btn span i{width:8px;height:8px;border-radius:50%;background:var(--sc)}.stage-btn.on{border-color:var(--sc);box-shadow:0 0 0 2px color-mix(in srgb,var(--sc) 25%,transparent)}
+@media (max-width:480px){.stage-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pref-line{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink2);margin:6px 0 2px}.pref-line span{display:inline-flex;align-items:center;gap:4px}
+.collab-edit{border:1px solid #cfe3db;background:var(--accent-ll);border-radius:14px;padding:10px 12px 4px;margin-bottom:12px}.collab-edit h4{margin:0 0 4px}
+.to-picker{margin-bottom:10px}.to-box{border:1px solid #cfe3db;background:var(--accent-ll);border-radius:12px;padding:10px 12px;margin-top:6px}
+.hint-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.win-stat-link{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--accent-ll);color:var(--ink);text-decoration:none}
+.win-stat-link b{font-size:22px;line-height:1.2}.win-stat-link span{font-size:12.5px;color:var(--muted)}

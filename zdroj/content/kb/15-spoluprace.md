@@ -73,7 +73,7 @@ Koordinátorka je v nemocnici nová. Část lékařů v ní zatím vidí práci 
 
 ### Na konci
 - Shrň jednou větou, co převezmeš: „Zkusím u vašich pacientů hlídat podklady na onkoboard. Za dva týdny se zeptám, jestli to pomáhá.“
-- Do Adresáře mu zapiš, jak s ním spolupracovat (kanál, čas, co chce). Věcně, s respektem, bez hodnocení.
+- Do Adresáře mu v části Spolupráce zapiš, čím a kdy se mu ozývat, jaký styl zpráv chce a stav spolupráce (Začínáme). Věcně, s respektem, bez hodnocení – jen to, co by si mohl klidně přečíst.
 - Za dva týdny se opravdu zeptej. Dodržené slovo buduje důvěru nejrychleji.
 
 ### Nedělej
@@ -187,6 +187,11 @@ Koordinátorka je v nemocnici nová. Část lékařů v ní zatím vidí práci 
 1. Pomoz jim jako první, bez podmínek.
 2. Poděkuj jmenovitě a veřejně (v měsíčním shrnutí), když ti někdo pomohl.
 3. Ptej se jich na radu. Lidé podporují to, na čem se podíleli.
+4. V Adresáři si veď stav spolupráce: Zatím ne → Začínáme → Spolupracujeme → Spojenec. Uvidíš, komu nabídnout další pomoc, koho poprosit o podporu – a jak se to za měsíce posouvá.
+
+### Nálady a nálepky nezapisuj
+- „Milý / protivný“ se mění podle dne (sál, noční, těžký pacient). Nálepka ale zůstane a k člověku pak jdeš předem v obraně.
+- Zapisuj jen, co funguje: čím a kdy se ozvat a jak psát. A jen to, co by si ten člověk mohl klidně přečíst.
 
 ## Jak ukázat přínos (čísla a příběhy)
 @id ukazat-prinos

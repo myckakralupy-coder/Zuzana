@@ -4,6 +4,7 @@ import { html, useState, useData, Icon, Modal, Field, PageHead, Card, Empty, Seg
 import * as store from '../store.js';
 import { toast } from '../engine.js';
 import { profile } from './sablony.js';
+import { collabPeople, stageAt } from './adresar.js';
 import { fmtDate, fmtShortDate, toDateInput, fromInputs, normCode, PATIENT_RE, copyText, plural } from '../util.js';
 
 export const WIN_CATS = [
@@ -46,6 +47,16 @@ function excelKpi(d) {
   const k = monthKey(d);
   const mdt = (snap.patients || []).filter((p) => p.mdt && monthKey(new Date(p.mdt)) === k);
   return { open: open.length, mdt: mdt.length, complete: mdt.filter((p) => p.podklady === 'Ano').length, at: snap.importedAt };
+}
+
+/** Kolik lidí spolupracuje na konci měsíce (nebo dnes) a na jeho začátku – jen pro Zuzku, ne do e-mailu. */
+function collabKpi(month) {
+  const people = collabPeople();
+  if (!people.length) return null;
+  const start = new Date(month.getFullYear(), month.getMonth(), 1);
+  const end = new Date(Math.min(Date.now(), new Date(month.getFullYear(), month.getMonth() + 1, 1).getTime() - 1));
+  const w = (d) => people.filter((c) => ['spolupracujeme', 'spojenec'].includes(stageAt(c, d))).length;
+  return { now: w(end), start: w(start) };
 }
 
 /** Text měsíčního shrnutí (do e-mailu garantům a primáři). */
@@ -119,6 +130,7 @@ export function PrinosPage() {
   const [showText, setShowText] = useState(false);
   const { list, by, minutes } = monthStats(month);
   const kpi = excelKpi(month);
+  const ck = collabKpi(month);
   const move = (n) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
   const summary = buildSummary(month);
   const copy = async () => { await copyText(summary); toast('Shrnutí zkopírované – vlož ho do e-mailu'); };
@@ -140,6 +152,7 @@ export function PrinosPage() {
             <div><b>${minutes ? hours(minutes) : '–'}</b><span>ušetřeno lékařům a sestrám</span></div>
             ${kpi && html`<div><b>${kpi.open}</b><span>pacientů v koordinaci</span></div>`}
             ${kpi && kpi.mdt > 0 && html`<div><b>${kpi.complete}/${kpi.mdt}</b><span>na MDT s kompletními podklady</span></div>`}
+            ${ck && html`<a class="win-stat-link" href="#/adresar"><b>${ck.now}</b><span>${ck.now === 1 ? 'člověk spolupracuje' : ck.now >= 2 && ck.now <= 4 ? 'lidé spolupracují' : 'lidí spolupracuje'}${ck.now !== ck.start ? ` (začátek měsíce ${ck.start})` : ''}</span></a>`}
           </div>
           <div class="row wrap gap-s mt-s">${WIN_CATS.filter(([k]) => by[k]).map(([k, l, i]) => html`<span class=${'chip win-chip c-' + k}><${Icon} n=${i} s=${12} /> ${l}: ${by[k]}</span>`)}</div>
           ${kpi && html`<p class="muted small mt-s">Čísla pacientů jsou podle posledního načteného Excelu (${fmtDate(new Date(kpi.at))}).</p>`}

@@ -69,3 +69,9 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
   komunikace-lekar, namitky-lekaru, strom-lekar-odmita, spojenci, ukazat-prinos, sumpl-na-vsechno, beru-si-to-osobne); Akademie modul m-prijeti (9 otázek).
 - Šablony: t-predstaveni, t-hotovo, t-diky, sms-ano-ne, c-lekar. Adresář: pole `collab` (Jak spolupracovat), import z Excelu ho nepřepíše.
 - Deník přínosu `ui/prinos.js` (#/prinos, typ `win` {at, cat, text, minutes, patient}), karta na Dnes, měsíční shrnutí ke zkopírování / do e-mailu.
+
+## 10. 12. 2026 – spolupráce v Adresáři
+- Kontakt: stage ('' | zaciname | spolupracujeme | spojenec) + stageLog [{s, at}], channel (sms|email|osobne|telefon), style (kratce|detail), when, collab.
+  Excel import tato pole nepřepisuje. Přehled „Spolupráce“ v Adresáři (počty, filtr, +N za 30 dní), v Deníku přínosu „lidí spolupracuje“.
+- Šablony: Komu (z Adresáře) → stav, preference, rady ke kanálu, „Připomenout odeslání“ (NoteEditor), stručná verze (`short`) u 7 šablon lékařům, mailto/sms s adresou.
+- Zámerně žádné hodnocení nálady/povahy (viz heslo spojenci → „Nálady a nálepky nezapisuj“).
