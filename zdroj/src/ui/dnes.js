@@ -4,6 +4,10 @@ import { CalRow, EventEditor } from './kalendar.js';
 import { PhoneSetupCard } from './telefon.js';
 import { collectItems, semCls } from '../agenda.js';
 import { WinCard } from './prinos.js';
+import { LhutyCard } from './lhuty-ui.js';
+import { NewsBanner } from './navod.js';
+import { KonecDneCard } from './konecdne.js';
+import { pendingEvents } from './excel.js';
 import * as store from '../store.js';
 import { groupNotes, notes, NoteRow, NoteEditor, QuickAdd } from './zapisnik.js';
 import { LogEditor } from './excel.js';
@@ -49,6 +53,7 @@ export function DnesPage() {
   const snap = store.single('excel');
   const ex = excelAttention(snap);
   const pendingLogs = store.all('log').filter((l) => !l.exportedAt).length;
+  const pendEv = pendingEvents().length;
   const s = store.single('settings') || {};
   return html`<div class="page dnes">
     <div class="hello">
@@ -58,6 +63,7 @@ export function DnesPage() {
     <form class="search-box mb" onSubmit=${(e) => { e.preventDefault(); nav('/prirucka?q=' + encodeURIComponent(q)); }}>
       <${Icon} n="search" /><input type="search" value=${q} onInput=${(e) => setQ(e.target.value)} placeholder="Co se děje? Hledej v příručce…" aria-label="Hledat v příručce" />
     </form>
+    <${NewsBanner} />
     <${PhoneSetupCard} />
     <div class="dash">
       <div class="col">
@@ -70,12 +76,14 @@ export function DnesPage() {
           ${g.tomorrow.length > 0 && due.length > 0 && html`<p class="muted small">Zítra: ${g.tomorrow.length} ${g.tomorrow.length === 1 ? 'zápis' : 'zápisy'}</p>`}
         </${Card}>
         <${Card} title="Kontakty" icon="phone" action=${html`<button class="btn sm primary" onClick=${() => setLog(true)}><${Icon} n="plus" s=${16} /> Zapsat kontakt</button>`}>
-          <p class="muted small">${pendingLogs ? html`${pendingLogs} kontaktů čeká na přenos do Excelu. <a href="#/excel">Přenést</a>` : 'Všechny zapsané kontakty jsou v Excelu.'}</p>
+          <p class="muted small">${pendingLogs || pendEv ? html`Čeká na přenos do Excelu: ${[pendingLogs ? pendingLogs + ' kontaktů' : '', pendEv ? pendEv + ' termínů vyšetření' : ''].filter(Boolean).join(' a ')}. <a href="#/excel">Přenést</a>` : 'Všechny zapsané kontakty a termíny jsou v Excelu.'}</p>
         </${Card}>
         <${WinCard} />
+        <${KonecDneCard} />
       </div>
       <div class="col">
         <${TodayCalendar} />
+        <${LhutyCard} />
         <${Card} title="Z Excelu" icon="table" action=${html`<a class="btn sm ghost" href="#/excel">${snap ? 'Načíst znovu' : 'Načíst Excel'}</a>`}>
           ${!snap ? html`<${Empty} icon="table" title="Přehled zatím není">Načti Excel koordinace. Do aplikace se přenesou jen kódy pacientů a stav koordinace.</${Empty}>`
           : html`<p class="muted small">Načteno ${fmtWhen(snap.importedAt)} · otevřených ${ex.open}</p>

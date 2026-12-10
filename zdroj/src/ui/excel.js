@@ -2,7 +2,7 @@
 import { html, useState, useData, Icon, Modal, Empty, Field, Card, PageHead, Segmented } from './h.js';
 import * as store from '../store.js';
 import { toast } from '../engine.js';
-import { parseWorkbook, LISTS, logsToTSV } from '../excel-import.js';
+import { parseWorkbook, LISTS, logsToTSV, eventsToTSV } from '../excel-import.js';
 import { copyText, fmtWhen, fmtDate, toDateInput, toTimeInput, fromInputs, normCode, PATIENT_RE, nowISO } from '../util.js';
 
 export function logs() { return store.all('log').sort((a, b) => (b.at || '').localeCompare(a.at || '')); }
@@ -63,7 +63,7 @@ function ImportCard() {
   };
   const apply = async () => {
     setBusy(true);
-    await store.saveSingle('excel', { importedAt: nowISO(), fileName: res.fileName, patients: res.patients, exams: res.exams });
+    await store.saveSingle('excel', { importedAt: nowISO(), fileName: res.fileName, patients: res.patients, exams: res.exams, has: res.has || {} });
     const old = store.all('contact').filter((c) => c.source === 'excel');
     const keep = new Set(res.contacts.map((c) => c.excelId));
     for (const c of old) if (!keep.has(c.excelId)) await store.remove(c.id);
@@ -126,9 +126,35 @@ export function ExcelPage() {
           <td>${l.exportedAt ? html`<span class="chip">v Excelu</span>` : ''}</td></tr>`)}</tbody></table>`
         : html`<${Empty} icon="table" title=${show === 'k-prenosu' ? 'Vše je přenesené' : 'Zatím žádné kontakty'} />`}
     </${Card}>
+    <${EventsExportCard} />
     <${ImportCard} />
     ${snap && html`<p class="muted small">Naposledy načteno ${fmtDate(new Date(snap.importedAt))} ze souboru ${snap.fileName}: ${snap.patients.length} pacientů, ${snap.exams.length} vyšetření.
       <button class="link" onClick=${async () => { if (confirm('Smazat přehled z Excelu z aplikace? Excel zůstane beze změny.')) { await store.remove(snap.id); toast('Smazáno'); } }}>Smazat z aplikace</button></p>`}
     ${edit && html`<${LogEditor} log=${edit.id ? edit : null} onClose=${() => setEdit(null)} />`}
   </div>`;
+}
+
+/** Termíny vyšetření z kalendáře aplikace → list Vyšetření v Excelu (aby se nezadávaly dvakrát). */
+export const pendingEvents = () => store.all('event').filter((e) => e.cat === 'vys' && e.patient && !e.personal && !e.exportedAt).sort((a, b) => a.start.localeCompare(b.start));
+function EventsExportCard() {
+  const pending = pendingEvents();
+  const copy = async () => {
+    const ok = await copyText(eventsToTSV(pending));
+    toast(ok ? `Zkopírováno ${pending.length} řádků. V Excelu otevři list Vyšetření, klikni do sloupce Pacient v prvním prázdném řádku a vlož (Ctrl+V).` : 'Kopírování se nepovedlo', ok ? 'ok' : 'warn');
+  };
+  const markDone = async () => {
+    if (!confirm(`Označit ${pending.length} termínů jako přenesené do Excelu?`)) return;
+    await store.saveMany(pending.map((e) => ({ ...e, exportedAt: nowISO() })));
+    toast('Označeno jako přenesené');
+  };
+  return html`<${Card} title="Termíny vyšetření k přenesení do Excelu" icon="cal" action=${html`<span class="count">${pending.length}</span>`}>
+    <p class="muted small">Vyšetření, která zapíšeš v Kalendáři (druh Vyšetření, s kódem pacienta), zkopíruješ najednou do listu Vyšetření (sloupce Pacient až Poznámka). Stav se vyplní „Objednáno“, datum indikace doplň v Excelu.</p>
+    <div class="row wrap gap-s mb">
+      <button class="btn primary" disabled=${!pending.length} onClick=${copy}><${Icon} n="copy" /> Kopírovat pro Excel</button>
+      <button class="btn ghost" disabled=${!pending.length} onClick=${markDone}><${Icon} n="check" /> Označit jako přenesené</button>
+    </div>
+    ${pending.length ? html`<table class="tbl"><thead><tr><th>Kdy</th><th>Pacient</th><th>Vyšetření</th><th>Pracoviště</th></tr></thead><tbody>
+      ${pending.map((e) => html`<tr><td>${fmtWhen(e.start)}</td><td class="code">${e.patient}</td><td>${e.title}</td><td>${e.place || ''}</td></tr>`)}</tbody></table>`
+      : html`<p class="small okc"><${Icon} n="check" s=${16} /> Všechny termíny vyšetření jsou v Excelu.</p>`}
+  </${Card}>`;
 }

@@ -21,6 +21,7 @@ function toDate(v) {
   }
   return null;
 }
+const num = (v) => (typeof v === 'number' && isFinite(v) ? v : (typeof v === 'string' && /^\s*\d+([.,]\d+)?\s*$/.test(v) ? Number(v.replace(',', '.')) : null));
 const iso = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()).toISOString() : null);
 
 /** Najde řádek záhlaví (obsahuje všechny povinné nadpisy) a vrátí řádky jako objekty jen s vybranými sloupci. */
@@ -34,6 +35,7 @@ function readTable(XLSX, ws, required, wanted) {
   }
   if (hi < 0) return [];
   const out = [];
+  out.cols = new Set(Object.keys(map));
   for (let i = hi + 1; i < rows.length; i++) {
     const r = rows[i], o = {};
     for (const w of wanted) { const j = map[norm(w)]; o[w] = j == null ? null : r[j]; }
@@ -45,12 +47,16 @@ function readTable(XLSX, ws, required, wanted) {
 export async function parseWorkbook(file) {
   const XLSX = await import('xlsx');
   const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-  const result = { fileName: file.name, patients: [], exams: [], contacts: [], notes: [], warnings: [] };
+  const result = { fileName: file.name, patients: [], exams: [], contacts: [], notes: [], warnings: [], has: {} };
 
   for (const sh of PROGRAM_SHEETS) {
     const rows = readTable(XLSX, wb.Sheets[sh], ['ID', 'Další krok'], [
       'ID', 'Program', 'Fast-track', 'Semafor', 'Fáze', 'Dny od dne 0', 'Upozornění', 'Další krok', 'Termín dalšího kroku',
-      'Stav případu', 'Datum MDT', 'Podklady na MDT kompletní', 'Stav vyšetření', 'V koordinaci', 'Den 0 – písemná žádost']);
+      'Stav případu', 'Datum MDT', 'Podklady na MDT kompletní', 'Stav vyšetření', 'V koordinaci', 'Den 0 – písemná žádost',
+      // lhůty a stav (bez jmen a bez obsahu závěru MDT – jen jestli je vyplněný)
+      '1. kontakt s pacientem', 'Limit 1. kontakt', 'Limit staging', 'Limit staging → MDT', 'Závěr MDT – léčba',
+      'Den 0 → závěr MDT (dny)', 'Závěr MDT v limitu', 'Čeká se na (bez výsledku)']);
+    if (rows.cols && rows.cols.has(norm('1. kontakt s pacientem'))) result.has.kontakt1 = true;
     for (const r of rows) {
       const code = normCode(r['ID']);
       if (!PATIENT_RE.test(code) || !clean(r['Fáze'])) continue; // prázdný řádek
@@ -60,6 +66,9 @@ export async function parseWorkbook(file) {
         faze: clean(r['Fáze']), dny: typeof r['Dny od dne 0'] === 'number' ? r['Dny od dne 0'] : null, upoz: clean(r['Upozornění']),
         dalsi: clean(r['Další krok']), termin: iso(term), stav: clean(r['Stav případu']) || 'Otevřený', mdt: iso(mdt),
         podklady: clean(r['Podklady na MDT kompletní']), staging: clean(r['Stav vyšetření']), open: clean(r['V koordinaci']) !== 'Ne', den0: iso(d0),
+        kontakt1: iso(toDate(r['1. kontakt s pacientem'])), lim1: num(r['Limit 1. kontakt']), limSt: num(r['Limit staging']), limMdt: num(r['Limit staging → MDT']),
+        mdtDone: !!clean(r['Závěr MDT – léčba']) && clean(r['Závěr MDT – léčba']) !== 'Doplnit staging a znovu MDT',
+        dnyMdt: num(r['Den 0 → závěr MDT (dny)']), vLimitu: clean(r['Závěr MDT v limitu']), ceka: clean(r['Čeká se na (bez výsledku)']),
       });
     }
   }
@@ -118,5 +127,15 @@ export function logsToTSV(logs) {
     const d = new Date(l.at);
     return [`${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`, l.patient, l.channel, l.withWhom, l.reason, l.result, l.note, l.billed || '', l.minutes || '']
       .map(tsvCell).join('\t');
+  }).join('\n');
+}
+
+/** Termíny vyšetření zapsané v aplikaci → řádky pro list Vyšetření (sloupce Pacient až Poznámka). */
+export function eventsToTSV(events) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return events.map((e) => {
+    const d = new Date(e.start);
+    const when = `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}` + (e.allDay ? '' : ` ${d.getHours()}:${pad(d.getMinutes())}`);
+    return [e.patient, e.title, 'Objednáno', '', when, '', e.place || '', '', e.text || ''].map(tsvCell).join('\t');
   }).join('\n');
 }

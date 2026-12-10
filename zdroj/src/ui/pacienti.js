@@ -7,6 +7,8 @@ import { patientIndex, patient as getPatient, collectItems, semCls, PROGRAMS } f
 import { NoteRow, NoteEditor } from './zapisnik.js';
 import { CalRow, EventEditor } from './kalendar.js';
 import { LogEditor } from './excel.js';
+import { PatientDeadlines } from './lhuty-ui.js';
+import { PatientMdt } from './onkoboard.js';
 import { fmtWhen, fmtDate, normCode, PATIENT_RE, startOfDay, addDays, plural } from '../util.js';
 
 const fullCode = (s) => normCode(s).replace(/^([A-Z]{2})-?(\d{3})$/, '$1-$2');
@@ -180,6 +182,8 @@ export function PatientPage({ code: raw }) {
         </${Card}>
       </div>
       <div class="col">
+        <${PatientDeadlines} code=${code} />
+        <${PatientMdt} code=${code} />
         <${Card} title="Termíny" icon="cal" action=${html`<button class="btn sm ghost" onClick=${() => setEditEv({ preset: { patient: code } })}><${Icon} n="plus" s=${16} /> Termín</button>`}>
           ${upcoming.length ? html`<div class="cal-list">${upcoming.map((it) => html`<${CalRow} key=${it.key} it=${it} onOpen=${openIt} showDate hideCode />`)}</div>`
             : html`<p class="muted small">Žádné nadcházející termíny.</p>`}

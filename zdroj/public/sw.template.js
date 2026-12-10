@@ -38,11 +38,13 @@ const ICON = { icon: 'icons/icon-192.png', badge: 'icons/badge-72.png' };
 
 const pad = (n) => String(n).padStart(2, '0');
 function textOf(o) {
+  if (o.type === 'alert') return o.title;
   let t = (o.title || o.text || 'Upomínka').split('\n')[0].slice(0, 110);
   if (o.type === 'event') { const s = new Date(o.start); t = (o.allDay ? 'Dnes: ' : `${s.getHours()}:${pad(s.getMinutes())} `) + t + (o.place ? ' · ' + o.place : ''); }
   return t + (o.patient ? ` (${o.patient})` : '');
 }
 function openOf(o) {
+  if (o.open) return o.open;
   if (o.type === 'event') { const d = new Date(o.start); return `#/kalendar?d=${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
   if (o.patient) return '#/pacient/' + o.patient;
   return o.personal ? '#/zapisnik?f=osobni' : '#/zapisnik';

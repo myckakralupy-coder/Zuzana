@@ -75,3 +75,13 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
   Excel import tato pole nepřepisuje. Přehled „Spolupráce“ v Adresáři (počty, filtr, +N za 30 dní), v Deníku přínosu „lidí spolupracuje“.
 - Šablony: Komu (z Adresáře) → stav, preference, rady ke kanálu, „Připomenout odeslání“ (NoteEditor), stručná verze (`short`) u 7 šablon lékařům, mailto/sms s adresou.
 - Zámerně žádné hodnocení nálady/povahy (viz heslo spojenci → „Nálady a nálepky nezapisuj“).
+
+## 10. 12. 2026 – hlídač lhůt, onkoboard, předávka, konec dne, ranní přehled, vývoj, UA/EN, průvodce
+- `src/lhuty.js`: deadlinesOf/allDeadlines (1. kontakt prac. dny, staging, závěr MDT; limity z Excelu AR/AS/AT), mdtBoard + MDT_CHECK (typ `mdtprep`, id uuidFrom), morningText,
+  computeAlerts (ranni @from, lhuty +30, mdt +60 den předem, priprava +120 den předem, konec @endOfDay), kpiByMonth, uuidFrom (stabilní UUID), dayId (typ `den`).
+- `src/watcher.js`: položky typu `alert` {kind, date, title, remindAt, open} – jen budoucí časy, idempotentní; běží po odemčení, po změnách (2,5 s) a každou hodinu.
+  buildPlan zahrnuje alerty; SW i aplikace u alertu ukazují title a otevírají `open`.
+- Excel import navíc: 1. kontakt, limity, závěr MDT (jen ano/ne), dny do MDT, v limitu, „Čeká se na“; snap.has.kontakt1.
+- UI: lhuty-ui.js (#/lhuty, karta Dnes, u pacienta), onkoboard.js (#/onkoboard, seznam podkladů, zprávy), predavka.js (#/predavka, tisk), konecdne.js (#/konec-dne),
+  navod.js (#/navod, první kroky, lišta Novinky), prinos.js (Vývoj čísel), excel.js (termíny vyšetření → list Vyšetření), šablony UA/EN s poznámkou o kontrole překladu.
+- Testy: /tmp/lt (fake store, 24 kontrol), /tmp/zd-test/all_test.py, push_alert.py.

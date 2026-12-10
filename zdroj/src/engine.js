@@ -9,6 +9,7 @@ import {
 import { debounce, nowISO, download, toDateInput } from './util.js';
 import { CONFIG } from './config.js';
 import { buildPlan, notifyCfg, notifyText } from './agenda.js';
+import { runWatcher } from './watcher.js';
 
 export const hasServer = server.hasServer;
 export const state = {
@@ -229,6 +230,9 @@ export async function refreshReminders(toServer = false) {
   await meta.set('remindersSent', plan);
 }
 const planSoon = debounce(() => refreshReminders(false).catch(() => {}), 800);
+// Hlídač lhůt a automatická upozornění (ranní přehled, onkoboard, příprava, konec dne): po změnách, po odemčení a každou hodinu.
+const watcherSoon = debounce(() => { if (state.phase === 'ready') runWatcher().catch((e) => console.warn('Hlídač', e)); }, 2500);
+let watcherTimer = null;
 
 // --- upomínky, když je aplikace otevřená (na pozadí je hlídá server a service worker)
 async function checkDue() {
@@ -253,6 +257,7 @@ async function checkDue() {
   }
 }
 export function openFor(o) {
+  if (o.open) return o.open;
   if (o.type === 'event') return '#/kalendar?d=' + toDateInput(new Date(o.start));
   if (o.patient) return '#/pacient/' + o.patient;
   return o.personal ? '#/zapisnik?f=osobni' : '#/zapisnik';
@@ -260,8 +265,9 @@ export function openFor(o) {
 
 let timers = [];
 function afterUnlock() {
-  store.setChangeHook(() => { syncSoon(); planSoon(); });
-  planSoon();
+  store.setChangeHook(() => { syncSoon(); planSoon(); watcherSoon(); });
+  planSoon(); watcherSoon();
+  if (!watcherTimer) watcherTimer = setInterval(watcherSoon, 3600000);
   timers.forEach(clearInterval);
   timers = [setInterval(checkDue, 30000), setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000)];
   checkDue();
@@ -306,6 +312,7 @@ export async function pushSubscribed() {
 }
 
 // --- zálohy
+export const lastBackupAt = () => meta.get('lastBackupAt');
 export async function downloadBackup() {
   const acct = await meta.get('account');
   const payload = await store.backupPayload(acct.keyring, acct.email);
@@ -322,5 +329,4 @@ export async function restoreBackup(file, password) {
   }
   return store.restoreFromBackup(backup, await importDataKey(raw));
 }
-export const lastBackupAt = () => meta.get('lastBackupAt');
 export const version = CONFIG.version;

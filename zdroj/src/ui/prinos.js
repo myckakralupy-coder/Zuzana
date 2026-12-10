@@ -5,6 +5,7 @@ import * as store from '../store.js';
 import { toast } from '../engine.js';
 import { profile } from './sablony.js';
 import { collabPeople, stageAt } from './adresar.js';
+import { kpiByMonth } from '../lhuty.js';
 import { fmtDate, fmtShortDate, toDateInput, fromInputs, normCode, PATIENT_RE, copyText, plural } from '../util.js';
 
 export const WIN_CATS = [
@@ -68,6 +69,11 @@ export function buildSummary(d) {
   if (kpi) {
     L.push(`• Pacienti v koordinaci: ${kpi.open} (podle Excelu k ${fmtDate(new Date(kpi.at))})`);
     if (kpi.mdt) L.push(`• Na onkoboard v tomto měsíci: ${kpi.mdt}, z toho s kompletními podklady ${kpi.complete}`);
+  }
+  const km = kpiByMonth(2, new Date(d.getFullYear(), d.getMonth(), 15));
+  const cur = km[1], prev = km[0];
+  if (cur && cur.count && cur.median != null) {
+    L.push(`• Od dne 0 do onkoboardu: medián ${cur.median} dní, v limitu ${cur.inLimit} z ${cur.count}` + (prev && prev.median != null ? ` (minulý měsíc ${prev.median} dní)` : ''));
   }
   const parts = [['admin', 'převzatá práce'], ['podklady', 'podklady na MDT včas'], ['zachyceno', 'zachycené problémy'], ['zrychleni', 'urychlená cesta pacienta'], ['pacient', 'pomoc pacientům a rodinám']]
     .filter(([k]) => by[k]).map(([k, l]) => `${l} ${by[k]}×`);
@@ -165,6 +171,7 @@ export function PrinosPage() {
           ${showText && html`<pre class="win-summary">${summary}</pre>`}
           <p class="muted small mt-s">Tip: v shrnutí poděkuj konkrétním lékařům a sestrám. Viz <a href="#/prirucka/h/ukazat-prinos">Jak ukázat přínos</a>.</p>
         </${Card}>
+        <${TrendCard} />
         ${thanks.length > 0 && html`<${Card} title="Poděkování" icon="heart">${thanks.map((w) => html`<p class="small">„${w.text}“ <span class="muted">${fmtShortDate(new Date(w.at))}</span></p>`)}</${Card}>`}
       </div>
       <div class="col">
@@ -180,4 +187,21 @@ export function PrinosPage() {
     </div>
     ${edit && html`<${WinEditor} win=${edit.id ? edit : null} onClose=${() => setEdit(null)} />`}
   </div>`;
+}
+
+const MSHORT = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
+/** Vývoj po měsících (podle data onkoboardu v posledním Excelu). */
+function TrendCard() {
+  const k = kpiByMonth(6);
+  if (!k.length || !k.some((m) => m.count)) return html`<${Card} title="Vývoj čísel" icon="layers"><p class="muted small">Až v Excelu budou pacienti s datem onkoboardu, uvidíš tady, jak se zkracuje cesta od dne 0 k onkoboardu.</p></${Card}>`;
+  const maxD = Math.max(35, ...k.map((m) => m.median || 0));
+  return html`<${Card} title="Vývoj čísel" icon="layers">
+    <p class="muted small">Dny od dne 0 do onkoboardu (medián) po měsících. Čárkovaná čára = 28 dní (u pankreatu je limit 21).</p>
+    <div class="trend">${k.map((m) => html`<div class="trend-col" title=${m.count ? `${m.count} pacientů, medián ${m.median} dní, v limitu ${m.inLimit}` : 'bez onkoboardu'}>
+      <span class="trend-val">${m.median != null ? m.median : '–'}</span>
+      <div class="trend-bar-wrap"><div class=${'trend-bar' + (m.median != null && m.median > 28 ? ' over' : '')} style=${'height:' + (m.median != null ? Math.max(4, (m.median / maxD) * 100) : 0) + '%'} />
+        <div class="trend-limit" style=${'bottom:' + (28 / maxD) * 100 + '%'} /></div>
+      <span class="trend-lbl">${MSHORT[m.month.getMonth()]}</span><span class="trend-n">${m.count ? m.inLimit + '/' + m.count : ''}</span></div>`)}</div>
+    <p class="muted small">Pod sloupcem: kolik pacientů mělo závěr onkoboardu v limitu. Počítá se z posledního načteného Excelu.</p>
+  </${Card}>`;
 }

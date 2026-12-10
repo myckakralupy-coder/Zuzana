@@ -118,14 +118,15 @@ export function NotifySettingsPage() {
   const [dirty, setDirty] = useState(false);
   const upd = (patch) => { setCfg({ ...cfg, ...patch }); setDirty(true); };
   const bad = !cfg.from || !cfg.to || cfg.from >= cfg.to;
+  const endBad = cfg.types.konec && cfg.endOfDay && (cfg.endOfDay < cfg.from || cfg.endOfDay > cfg.to);
   const save = async () => {
-    if (bad) return;
+    if (bad || endBad) return;
     await store.saveSingle('settings', { notify: cfg });
     setDirty(false); engine.toast('Nastavení upozornění uloženo');
   };
   const now = Date.now();
   const plan = Object.values(buildPlan(cfg)).filter((at) => new Date(at).getTime() > now).sort();
-  const saveBtn = html`<button class="btn primary" disabled=${!dirty || bad} onClick=${save}>Uložit</button>`;
+  const saveBtn = html`<button class="btn primary" disabled=${!dirty || bad || endBad} onClick=${save}>Uložit</button>`;
   return html`<div class="page narrow-page">
     <${PageHead} title="Upozornění" sub="Kdy a jaká upozornění ti chodí do telefonu a počítače." backTo="/nastaveni" actions=${saveBtn} />
     <${Card} title="Na tomto zařízení" icon="bell"><${NotifyControl} /></${Card}>
@@ -140,8 +141,11 @@ export function NotifySettingsPage() {
         <span><b>Pracovní upozornění jen v pracovní dny</b><br /><span class="muted small">O víkendu a ve svátek se posunou na první pracovní den. Osobní chodí každý den.</span></span></label>
     </${Card}>
     <${Card} title="Co mi má chodit" icon="check">
+      <p class="muted small">Ranní přehled chodí v ${cfg.from || '7:00'} (začátek povolených hodin), lhůty o půl hodiny později, onkoboard o hodinu a příprava pacientů o dvě hodiny později – jen ve všední dny.</p>
       ${NOTIFY_TYPES.map(([k, l, d]) => html`<label class="check"><input type="checkbox" checked=${cfg.types[k]} onChange=${(e) => upd({ types: { ...cfg.types, [k]: e.target.checked } })} />
         <span><b>${l}</b><br /><span class="muted small">${d}</span></span></label>`)}
+      ${cfg.types.konec && html`<label class="field"><span class="lbl">Konec dne v</span><input type="time" value=${cfg.endOfDay || '15:00'} onInput=${(e) => upd({ endOfDay: e.target.value })} /></label>
+        ${endBad && html`<p class="err">Čas konce dne musí být v povolených hodinách (${cfg.from}–${cfg.to}).</p>`}`}
       <label class="check"><input type="checkbox" checked=${cfg.silent} onChange=${(e) => upd({ silent: e.target.checked })} />
         <span><b>Tichá upozornění</b><br /><span class="muted small">Bez zvuku a vibrací (funguje hlavně na Androidu a v počítači).</span></span></label>
       <p class="muted small">Vypnutý druh se dál ukazuje v aplikaci (Dnes, Zápisník, Kalendář), jen nepřijde upozornění.</p>

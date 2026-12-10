@@ -81,6 +81,7 @@ function TemplateModal({ t, onClose, onOpenTemplate }) {
       <button class="btn primary" onClick=${() => copy(t.kind === 'email' ? body : body)}><${Icon} n="copy" s=${16} /> Kopírovat text</button>`
       : html`<span class="grow" /><button class="btn ghost" onClick=${() => (t._new ? onClose() : setMode('use'))}>Zrušit</button><button class="btn primary" onClick=${saveOwn}>Uložit šablonu</button>`}>
     ${mode === 'use' ? html`
+      ${t.note && html`<p class="pt-warn"><${Icon} n="info" s=${16} /> ${t.note}</p>`}
       ${forStaff(t) && html`<${ToPicker} t=${t} toId=${toId} setToId=${(id) => { setToId(id); setVariant(null); }} rc=${rc}
         onOpenTemplate=${onOpenTemplate} onRemind=${() => setRemind(true)} />`}
       ${t.short && html`<div class="row wrap gap-s mb"><${Segmented} small value=${useShort ? 'short' : 'full'} onChange=${setVariant} options=${[['full', 'Plná verze'], ['short', 'Stručná']]} />

@@ -56,17 +56,25 @@ export function nextOccurrence(iso, rep, after = new Date()) {
 }
 
 // --- nastavení upozornění: kdy smí chodit a jaká
-export const NOTIFY_DEFAULTS = { from: '07:00', to: '20:00', workdaysOnly: true, silent: false, types: { prace: true, terminy: true, osobni: true } };
+export const NOTIFY_DEFAULTS = {
+  from: '07:00', to: '20:00', workdaysOnly: true, silent: false, endOfDay: '15:00',
+  types: { prace: true, terminy: true, osobni: true, ranni: true, lhuty: true, onkoboard: true, priprava: true, konec: true },
+};
 export const NOTIFY_TYPES = [
   ['prace', 'Pracovní upomínky a úkoly', 'Ze zápisníku, i u pacientů.'],
   ['terminy', 'Termíny pacientů z kalendáře', 'Vyšetření, onkoboard, operace… když u termínu nastavíš upozornění.'],
   ['osobni', 'Osobní úkoly, poznámky a termíny', 'Chodí i o víkendu.'],
+  ['ranni', 'Ranní přehled', 'Ve všední den na začátku povolených hodin: kolik termínů, úkolů a lhůt tě dnes čeká.'],
+  ['lhuty', 'Hlídač lhůt', 'Půl hodiny po ranním přehledu: 1. kontakt, vyšetření a onkoboard – 3 dny předem a poslední den.'],
+  ['onkoboard', 'Den před onkoboardem', 'Hodinu po ranním přehledu: kdo jde zítra na onkoboard a u koho zkontrolovat podklady.'],
+  ['priprava', 'Příprava před vyšetřením', 'Dvě hodiny po ranním přehledu, den před vyšetřením: připomenout pacientům termín a přípravu.'],
+  ['konec', 'Konec dne', 'Ve všední den v nastavený čas: uzavřít den za pár minut.'],
 ];
 export function notifyCfg() {
   const n = (store.single('settings') || {}).notify || {};
   return { ...NOTIFY_DEFAULTS, ...n, types: { ...NOTIFY_DEFAULTS.types, ...(n.types || {}) } };
 }
-export const notifyKind = (o) => (o.personal ? 'osobni' : o.type === 'event' ? 'terminy' : 'prace');
+export const notifyKind = (o) => (o.type === 'alert' ? (o.kind === 'mdt' ? 'onkoboard' : o.kind) : o.personal ? 'osobni' : o.type === 'event' ? 'terminy' : 'prace');
 const hm = (s) => { const [h, m] = String(s || '').split(':').map(Number); return [Number.isFinite(h) ? h : 0, Number.isFinite(m) ? m : 0]; };
 /** Posune čas do povolených hodin (a u pracovních do pracovního dne). Nikdy neposouvá dozadu. */
 export function shiftIntoWindow(d, cfg, workOnly) {
@@ -89,11 +97,12 @@ export function notifyAt(o, cfg = notifyCfg()) {
 }
 export function buildPlan(cfg = notifyCfg()) {
   const plan = {};
-  for (const o of [...store.all('note'), ...store.all('event')]) { const at = notifyAt(o, cfg); if (at) plan[o.id] = at; }
+  for (const o of [...store.all('note'), ...store.all('event'), ...store.all('alert')]) { const at = notifyAt(o, cfg); if (at) plan[o.id] = at; }
   return plan;
 }
 /** Text upozornění (stejný v aplikaci i v service workeru). */
 export function notifyText(o) {
+  if (o.type === 'alert') return o.title;
   const pad = (n) => String(n).padStart(2, '0');
   let t = (o.title || o.text || 'Upomínka').split('\n')[0].slice(0, 110);
   if (o.type === 'event') { const s = new Date(o.start); t = (o.allDay ? 'Dnes: ' : `${s.getHours()}:${pad(s.getMinutes())} `) + t + (o.place ? ' · ' + o.place : ''); }

@@ -1,5 +1,5 @@
 // Service worker Zuzčina dne: offline mezipaměť a upomínky. Generuje build.mjs (verze a seznam souborů).
-const VERSION = '202612100533-73d0af5c';
+const VERSION = '202612100655-fcdecdf6';
 const PRECACHE = ["./","./app.js","./chunks/xlsx-X4UXLWU3.js","./fonts/pjs-latin-400.woff2","./fonts/pjs-latin-600.woff2","./fonts/pjs-latin-700.woff2","./fonts/pjs-latin-800.woff2","./fonts/pjs-latin-ext-400.woff2","./fonts/pjs-latin-ext-600.woff2","./fonts/pjs-latin-ext-700.woff2","./fonts/pjs-latin-ext-800.woff2","./icons/apple-touch-icon.png","./icons/badge-72.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./index.html","./kb.json","./manifest.webmanifest","./styles.css"];
 const CACHE = 'zd-' + VERSION;
 
@@ -38,11 +38,13 @@ const ICON = { icon: 'icons/icon-192.png', badge: 'icons/badge-72.png' };
 
 const pad = (n) => String(n).padStart(2, '0');
 function textOf(o) {
+  if (o.type === 'alert') return o.title;
   let t = (o.title || o.text || 'Upomínka').split('\n')[0].slice(0, 110);
   if (o.type === 'event') { const s = new Date(o.start); t = (o.allDay ? 'Dnes: ' : `${s.getHours()}:${pad(s.getMinutes())} `) + t + (o.place ? ' · ' + o.place : ''); }
   return t + (o.patient ? ` (${o.patient})` : '');
 }
 function openOf(o) {
+  if (o.open) return o.open;
   if (o.type === 'event') { const d = new Date(o.start); return `#/kalendar?d=${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
   if (o.patient) return '#/pacient/' + o.patient;
   return o.personal ? '#/zapisnik?f=osobni' : '#/zapisnik';
