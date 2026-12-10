@@ -29,7 +29,12 @@ function parseHash() {
 }
 function useRoute() {
   const [r, setR] = useState(parseHash());
-  useEffect(() => { const f = () => setR(parseHash()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => {
+    // nová stránka začíná nahoře; jen změna parametrů (jiný týden, jiný den onkoboardu) pozici nechá
+    let last = parseHash().path;
+    const f = () => { const n = parseHash(); if (n.path !== last) { last = n.path; window.scrollTo(0, 0); } setR(n); };
+    addEventListener('hashchange', f); return () => removeEventListener('hashchange', f);
+  }, []);
   return r;
 }
 
