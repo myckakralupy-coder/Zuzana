@@ -1,11 +1,26 @@
 // Společné UI: html (htm + Preact), hooky na data, ikony, modální okna, drobné komponenty.
 import { h, Fragment } from 'preact';
-import { useState, useEffect, useMemo, useRef, useCallback } from 'preact/hooks';
+import { useState, useEffect, useMemo, useRef, useCallback, useErrorBoundary } from 'preact/hooks';
 import htm from 'htm';
 import * as store from '../store.js';
 import { state as engineState, onState } from '../engine.js';
 
 export const html = htm.bind(h);
+
+/** Pojistka: když část obrazovky spadne, ukáže chybu místo zamrznutí. Zbytek aplikace jede dál. */
+export function Safe({ children, label = 'Tahle část' }) {
+  const [err, reset] = useErrorBoundary((e) => {
+    console.error(e);
+    try { localStorage.setItem('zd-last-error', new Date().toISOString() + ' ' + String((e && e.stack) || e).slice(0, 800)); } catch (x) { /* jen záznam */ }
+  });
+  if (err) return html`<div class="card crash" role="alert">
+    <h3>${label} se nepodařila zobrazit</h3>
+    <p class="small">${String((err && err.message) || err)}</p>
+    <p class="muted small">Data jsou v pořádku. Pošli prosím snímek této zprávy.</p>
+    <div class="row wrap gap-s"><button class="btn" onClick=${() => reset()}>Zkusit znovu</button><button class="btn ghost" onClick=${() => location.reload()}>Načíst aplikaci znovu</button></div>
+  </div>`;
+  return children;
+}
 export { h, Fragment, useState, useEffect, useMemo, useRef, useCallback };
 
 /** Překreslí komponentu při změně dat nebo stavu aplikace. */

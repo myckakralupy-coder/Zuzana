@@ -1,5 +1,5 @@
 // Kostra aplikace: směrování (#/…), navigace (boční panel / spodní lišta), stav, upozornění.
-import { html, useState, useEffect, useData, Icon } from './h.js';
+import { html, useState, useEffect, useData, Icon, Safe } from './h.js';
 import * as engine from '../engine.js';
 import { SetupScreen, LockScreen, RecoveryKeyView, ReloginBanner } from './auth.js';
 import { DnesPage } from './dnes.js';
@@ -106,6 +106,12 @@ function SyncDot() {
   return html`<a class=${'sync ' + cls} href="#/nastaveni" title=${t + (s.lastAt ? ' · ' + fmtWhen(s.lastAt) : '')}><${Icon} n=${ic} s=${18} /><span>${t}</span></a>`;
 }
 
+function SafeModeBanner() {
+  return html`<div class="safe-banner" role="status"><${Icon} n="info" s=${18} />
+    <span>Bezpečný režim: minulé spuštění se nedokončilo, a tak jsou automatické lhůty a upozornění chvíli vypnuté. Data jsou v pořádku.</span>
+    <button class="btn small" onClick=${() => engine.leaveSafeMode()}>Spustit normálně</button></div>`;
+}
+
 function Shell() {
   const r = useRoute();
   const [sos, setSos] = useState(false);
@@ -128,7 +134,8 @@ function Shell() {
       </header>
       ${engine.state.needsLogin && engine.hasServer && html`<${ReloginBanner} />`}
       <${UpdateBanner} />
-      <main id="obsah"><${Page} r=${r} /></main>
+      ${engine.safeMode() && html`<${SafeModeBanner} />`}
+      <main id="obsah"><${Safe} key=${r.path} label="Tahle stránka"><${Page} r=${r} /><//></main>
     </div>
     <nav class="tabbar">${[...NAV.filter(([p]) => MOBILE.includes(p)), ['/vice', 'Další', 'menu']].map(([p, t, i]) => html`
       <a class=${isOn(p) || (p === '/vice' && !MOBILE.includes(cur) && cur !== '/' && cur !== '/pacient') ? 'on' : ''} href=${'#' + p}><${Icon} n=${i} /><span>${t}</span></a>`)}</nav>
@@ -150,5 +157,5 @@ export function App() {
   else if (st.phase === 'setup') body = html`<${SetupScreen} />`;
   else if (st.phase === 'locked') body = html`<${LockScreen} />`;
   else body = html`<${Shell} />`;
-  return html`${body}<${Toast} />`;
+  return html`<${Safe} label="Aplikace">${body}<//><${Toast} />`;
 }

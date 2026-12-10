@@ -32,7 +32,7 @@ const hours = (min) => (min >= 60 ? `${Math.round((min / 60) * 10) / 10} h`.repl
 
 export function winsInMonth(d) {
   const k = monthKey(d);
-  return store.all('win').filter((w) => monthKey(new Date(w.at)) === k).sort((a, b) => b.at.localeCompare(a.at));
+  return store.all('win').filter((w) => monthKey(new Date(w.at)) === k).sort((a, b) => String(b.at ?? '').localeCompare(String(a.at ?? '')));
 }
 export function monthStats(d) {
   const list = winsInMonth(d);

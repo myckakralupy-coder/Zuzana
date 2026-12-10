@@ -7,14 +7,19 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('zd-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  // Předchozí verzi nechat: stránka, která se zrovna spouští ve staré verzi, si z ní ještě dočte své soubory.
+  // Starší verze smazat (názvy obsahují čas, takže se dají seřadit).
+  e.waitUntil(caches.keys().then((ks) => {
+    const older = ks.filter((k) => k.startsWith('zd-') && k !== CACHE).sort();
+    return Promise.all(older.slice(0, -1).map((k) => caches.delete(k)));
+  }).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // server (Supabase) jde vždy přímo na síť
   e.respondWith(caches.open(CACHE).then(async (c) => {
-    const hit = await c.match(req, { ignoreSearch: true });
+    const hit = (await c.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true }));
     if (hit) return hit;
     try {
       const r = await fetch(req);

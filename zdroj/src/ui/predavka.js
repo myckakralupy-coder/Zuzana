@@ -16,7 +16,7 @@ function build(od, doD) {
   const from = startOfDay(od), to = addDays(startOfDay(doD), 1);
   const snap = store.single('excel');
   const idx = patientIndex();
-  const pts = [...idx.values()].filter((p) => (p.excel ? activeExcel(p.excel) : !p.closed)).sort((a, b) => a.code.localeCompare(b.code));
+  const pts = [...idx.values()].filter((p) => (p.excel ? activeExcel(p.excel) : !p.closed)).sort((a, b) => String(a.code ?? '').localeCompare(String(b.code ?? '')));
   const rows = pts.map((p) => {
     const x = p.excel || {};
     const dls = p.excel ? deadlinesOf(p.excel, snap, from).filter((d) => d.due < to || d.status === 'over') : [];
@@ -27,7 +27,7 @@ function build(od, doD) {
   });
   const items = collectItems(from, to, { types: { terminy: true, ukoly: false, osobni: false } });
   const board = mdtBoard(from, to);
-  const tasks = store.all('note').filter((n) => !n.done && !n.personal && !n.patient && n.remindAt && new Date(n.remindAt) < to).sort((a, b) => a.remindAt.localeCompare(b.remindAt));
+  const tasks = store.all('note').filter((n) => !n.done && !n.personal && !n.patient && n.remindAt && new Date(n.remindAt) < to).sort((a, b) => String(a.remindAt ?? '').localeCompare(String(b.remindAt ?? '')));
   return { from, to, rows, items, board, tasks, snap };
 }
 

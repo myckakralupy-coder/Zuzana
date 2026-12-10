@@ -88,3 +88,12 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
 - Oprava (10. 12.): vault_items a reminders mají klíč (user_id, id) – migrace 003. Pevná ID (nastavení) a vypočtená ID (alerty, mdtprep, den)
   jsou u všech uživatelů stejná; s klíčem jen podle id by druhý účet narazil na RLS a spadla by mu celá synchronizace.
   Klient posílá onConflict 'user_id,id' / 'user_id,item_id'; send-reminders (v2) označuje odeslané po uživatelích a jen splatné.
+- Pojistky spuštění (10. 12., po hlášení „apka tuhne na Načítám…“ na telefonu):
+  public/guard.js (obyčejný skript před app.js): chyba načtení skriptu → hned záchranná obrazovka; bez startu do 10 s → záchranná obrazovka
+  s „Opravit načítání“ (odregistruje SW + smaže Cache Storage, IndexedDB nechá) a „Zkusit znovu“. localStorage zd-boot: pending/ok;
+  když předchozí start zůstal pending (zamrznutí), běží bezpečný režim (bez hlídače a plánu upozornění, bez karet Lhůty/Konec dne, lišta
+  „Spustit normálně“). OK se zapisuje 6 s po odemčení, při pagehide i při odchodu do pozadí.
+  Safe (useErrorBoundary) v h.js: kolem celé aplikace, každé stránky (key = cesta) a nových karet na Dnes – spadlá část ukáže chybu.
+  SW: při aktivaci nechá předchozí cache (starší maže), fetch hledá v aktuální a pak ve všech zd- cache.
+  Řazení v nových modulech odolné vůči chybějícím hodnotám. Testy: /tmp/rep/tools/safety.py (spadlá karta, chybějící app.js, zamrznutí),
+  upgrade.py (stará verze → nová se SW).

@@ -20,7 +20,7 @@ export function KonecDnePage() {
   const closed = !!(rec && rec.closedAt);
   const doneToday = store.all('note').filter((n) => n.done && n.doneAt && toDateInput(new Date(n.doneAt)) === key);
   const winsToday = store.all('win').filter((w) => toDateInput(new Date(w.at)) === key);
-  const open = store.all('note').filter((n) => !n.done && n.remindAt && new Date(n.remindAt) < addDays(today, 1)).sort((a, b) => a.remindAt.localeCompare(b.remindAt));
+  const open = store.all('note').filter((n) => !n.done && n.remindAt && new Date(n.remindAt) < addDays(today, 1)).sort((a, b) => String(a.remindAt ?? '').localeCompare(String(b.remindAt ?? '')));
   const tmr = nextWorkday(today);
   const tItems = collectItems(tmr, addDays(tmr, 1), { types: { terminy: true, ukoly: true, osobni: true } });
   const tMdt = mdtBoard(tmr, addDays(tmr, 1))[0];

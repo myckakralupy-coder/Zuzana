@@ -1,5 +1,6 @@
 // Obrazovka Dnes: rychlý zápis, upomínky, přehled z Excelu, krize, otázka dne.
-import { html, useState, useData, Icon, Card, Empty, nav } from './h.js';
+import { html, useState, useData, Icon, Card, Empty, nav, Safe } from './h.js';
+import * as engine from '../engine.js';
 import { CalRow, EventEditor } from './kalendar.js';
 import { PhoneSetupCard } from './telefon.js';
 import { collectItems, semCls } from '../agenda.js';
@@ -63,7 +64,7 @@ export function DnesPage() {
     <form class="search-box mb" onSubmit=${(e) => { e.preventDefault(); nav('/prirucka?q=' + encodeURIComponent(q)); }}>
       <${Icon} n="search" /><input type="search" value=${q} onInput=${(e) => setQ(e.target.value)} placeholder="Co se děje? Hledej v příručce…" aria-label="Hledat v příručce" />
     </form>
-    <${NewsBanner} />
+    <${Safe} label="Lišta s novinkami"><${NewsBanner} /><//>
     <${PhoneSetupCard} />
     <div class="dash">
       <div class="col">
@@ -79,11 +80,11 @@ export function DnesPage() {
           <p class="muted small">${pendingLogs || pendEv ? html`Čeká na přenos do Excelu: ${[pendingLogs ? pendingLogs + ' kontaktů' : '', pendEv ? pendEv + ' termínů vyšetření' : ''].filter(Boolean).join(' a ')}. <a href="#/excel">Přenést</a>` : 'Všechny zapsané kontakty a termíny jsou v Excelu.'}</p>
         </${Card}>
         <${WinCard} />
-        <${KonecDneCard} />
+        ${!engine.safeMode() && html`<${Safe} label="Karta Konec dne"><${KonecDneCard} /><//>`}
       </div>
       <div class="col">
         <${TodayCalendar} />
-        <${LhutyCard} />
+        ${!engine.safeMode() && html`<${Safe} label="Karta Lhůty"><${LhutyCard} /><//>`}
         <${Card} title="Z Excelu" icon="table" action=${html`<a class="btn sm ghost" href="#/excel">${snap ? 'Načíst znovu' : 'Načíst Excel'}</a>`}>
           ${!snap ? html`<${Empty} icon="table" title="Přehled zatím není">Načti Excel koordinace. Do aplikace se přenesou jen kódy pacientů a stav koordinace.</${Empty}>`
           : html`<p class="muted small">Načteno ${fmtWhen(snap.importedAt)} · otevřených ${ex.open}</p>

@@ -264,10 +264,24 @@ export function openFor(o) {
 }
 
 let timers = [];
+/** Bezpečný režim: minulé spuštění se nedokončilo → automatické výpočty (hlídač, plán upozornění) se vynechají. */
+export const safeMode = () => !!window.__zdSafe;
+export function leaveSafeMode() { try { localStorage.setItem('zd-boot', 'ok'); } catch (e) { /* nic */ } location.reload(); }
+/** Kontrolní bod: když aplikace po odemčení 6 s běží, start se počítá za dokončený. Jinak příště bezpečný režim. */
+function bootCheckpoint() {
+  try { localStorage.setItem('zd-boot', 'pending:' + Date.now()); } catch (e) { /* nic */ }
+  setTimeout(() => { try { localStorage.setItem('zd-boot', 'ok'); } catch (e) { /* nic */ } }, 6000);
+}
+
 function afterUnlock() {
-  store.setChangeHook(() => { syncSoon(); planSoon(); watcherSoon(); });
-  planSoon(); watcherSoon();
-  if (!watcherTimer) watcherTimer = setInterval(watcherSoon, 3600000);
+  const safe = safeMode();
+  bootCheckpoint();
+  store.setChangeHook(() => { syncSoon(); if (!safe) { planSoon(); watcherSoon(); } });
+  if (!safe) {
+    // výpočty až po prvním vykreslení obrazovky
+    setTimeout(() => { planSoon(); watcherSoon(); }, 0);
+    if (!watcherTimer) watcherTimer = setInterval(watcherSoon, 3600000);
+  }
   timers.forEach(clearInterval);
   timers = [setInterval(checkDue, 30000), setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000)];
   checkDue();

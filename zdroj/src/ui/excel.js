@@ -135,7 +135,7 @@ export function ExcelPage() {
 }
 
 /** Termíny vyšetření z kalendáře aplikace → list Vyšetření v Excelu (aby se nezadávaly dvakrát). */
-export const pendingEvents = () => store.all('event').filter((e) => e.cat === 'vys' && e.patient && !e.personal && !e.exportedAt).sort((a, b) => a.start.localeCompare(b.start));
+export const pendingEvents = () => store.all('event').filter((e) => e.cat === 'vys' && e.patient && !e.personal && !e.exportedAt).sort((a, b) => String(a.start ?? '').localeCompare(String(b.start ?? '')));
 function EventsExportCard() {
   const pending = pendingEvents();
   const copy = async () => {

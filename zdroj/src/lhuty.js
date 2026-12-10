@@ -47,7 +47,7 @@ export function allDeadlines(now = new Date()) {
   if (!snap) return [];
   const out = [];
   for (const p of snap.patients || []) out.push(...deadlinesOf(p, snap, now));
-  return out.sort((a, b) => (a.due - b.due) || a.code.localeCompare(b.code));
+  return out.sort((a, b) => (a.due - b.due) || String(a.code ?? '').localeCompare(String(b.code ?? '')));
 }
 export function dueText(dl) {
   if (dl.status === 'late') return 'po lhůtě';
@@ -100,7 +100,7 @@ export function mdtBoard(from = addDays(startOfDay(), -7), to = addDays(startOfD
   }
   const out = [...map.values()].sort((a, b) => a.at - b.at);
   for (const g of out) {
-    g.patients.sort((a, b) => a.code.localeCompare(b.code));
+    g.patients.sort((a, b) => String(a.code ?? '').localeCompare(String(b.code ?? '')));
     for (const p of g.patients) { const pr = prepProgress(p.code, g.date); p.checks = pr.done; p.ready = p.podklady === 'Ano' || pr.done === pr.total; }
   }
   return out;
