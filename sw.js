@@ -1,5 +1,5 @@
 // Service worker Zuzčina dne: offline mezipaměť a upomínky. Generuje build.mjs (verze a seznam souborů).
-const VERSION = '202612100655-fcdecdf6';
+const VERSION = '202612100703-0c107a2e';
 const PRECACHE = ["./","./app.js","./chunks/xlsx-X4UXLWU3.js","./fonts/pjs-latin-400.woff2","./fonts/pjs-latin-600.woff2","./fonts/pjs-latin-700.woff2","./fonts/pjs-latin-800.woff2","./fonts/pjs-latin-ext-400.woff2","./fonts/pjs-latin-ext-600.woff2","./fonts/pjs-latin-ext-700.woff2","./fonts/pjs-latin-ext-800.woff2","./icons/apple-touch-icon.png","./icons/badge-72.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./index.html","./kb.json","./manifest.webmanifest","./styles.css"];
 const CACHE = 'zd-' + VERSION;
 

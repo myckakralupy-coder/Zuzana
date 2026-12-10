@@ -48,8 +48,9 @@ Deno.serve(async (req) => {
     if (!expected || req.headers.get('x-cron-secret') !== expected) return new Response('forbidden', { status: 403 });
     const { key, pub } = await vapid(admin);
     const now = new Date();
+    const cutoff = new Date(now.getTime() + 30000).toISOString();
     const { data: due, error } = await admin.from('reminders').select('item_id,user_id,remind_at')
-      .is('sent_at', null).lte('remind_at', new Date(now.getTime() + 30000).toISOString())
+      .is('sent_at', null).lte('remind_at', cutoff)
       .gte('remind_at', new Date(now.getTime() - 24 * 3600000).toISOString()).limit(500);
     if (error) throw new Error(error.message);
     if (!due?.length) return new Response(JSON.stringify({ due: 0 }), { headers: { 'Content-Type': 'application/json' } });
@@ -68,7 +69,13 @@ Deno.serve(async (req) => {
         else failed++;
       } catch { failed++; }
     }
-    await admin.from('reminders').update({ sent_at: now.toISOString() }).in('item_id', due.map((d) => d.item_id));
+    // Odeslané označit po uživatelích (stejné ID upomínky může mít víc lidí) a jen ty, které opravdu nastaly.
+    const byUser = new Map<string, string[]>();
+    for (const d of due) byUser.set(d.user_id, [...(byUser.get(d.user_id) || []), d.item_id]);
+    for (const [uid, ids] of byUser) {
+      await admin.from('reminders').update({ sent_at: now.toISOString() })
+        .eq('user_id', uid).in('item_id', ids).is('sent_at', null).lte('remind_at', cutoff);
+    }
     return new Response(JSON.stringify({ due: due.length, sent, failed }), { headers: { 'Content-Type': 'application/json' } });
   } catch (e) {
     console.error(e);

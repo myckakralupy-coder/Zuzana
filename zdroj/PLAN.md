@@ -85,3 +85,6 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
 - UI: lhuty-ui.js (#/lhuty, karta Dnes, u pacienta), onkoboard.js (#/onkoboard, seznam podkladů, zprávy), predavka.js (#/predavka, tisk), konecdne.js (#/konec-dne),
   navod.js (#/navod, první kroky, lišta Novinky), prinos.js (Vývoj čísel), excel.js (termíny vyšetření → list Vyšetření), šablony UA/EN s poznámkou o kontrole překladu.
 - Testy: /tmp/lt (fake store, 24 kontrol), /tmp/zd-test/all_test.py, push_alert.py.
+- Oprava (10. 12.): vault_items a reminders mají klíč (user_id, id) – migrace 003. Pevná ID (nastavení) a vypočtená ID (alerty, mdtprep, den)
+  jsou u všech uživatelů stejná; s klíčem jen podle id by druhý účet narazil na RLS a spadla by mu celá synchronizace.
+  Klient posílá onConflict 'user_id,id' / 'user_id,item_id'; send-reminders (v2) označuje odeslané po uživatelích a jen splatné.

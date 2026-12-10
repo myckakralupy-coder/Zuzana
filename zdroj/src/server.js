@@ -87,7 +87,8 @@ export async function push(rows) {
     const chunk = rows.slice(i, i + 200).map((r) => ({
       id: r.id, ciphertext: r.ct || '', iv: r.iv || '', deleted: !!r.deleted, client_modified_at: r.modifiedAt,
     }));
-    const { error } = await sb.from('vault_items').upsert(chunk);
+    // klíč je (uživatel, id): stejné ID (nastavení, automatická upozornění) může mít víc lidí
+    const { error } = await sb.from('vault_items').upsert(chunk, { onConflict: 'user_id,id' });
     if (error) throw error;
   }
 }
@@ -95,7 +96,7 @@ export async function push(rows) {
 // --- upomínky (na serveru jen čas, ne text)
 export async function upsertReminders(list) {
   if (!list.length) return;
-  const { error } = await sb.from('reminders').upsert(list.map((r) => ({ item_id: r.id, remind_at: r.at })));
+  const { error } = await sb.from('reminders').upsert(list.map((r) => ({ item_id: r.id, remind_at: r.at })), { onConflict: 'user_id,item_id' });
   if (error) throw error;
 }
 export async function deleteReminders(ids) {
