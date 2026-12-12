@@ -56,7 +56,7 @@ export function fmtWhen(iso, withTime = true) {
 }
 export function greeting(d = new Date()) {
   const h = d.getHours();
-  return h < 10 ? 'Dobré ráno' : h < 17 ? 'Dobrý den' : 'Dobrý večer';
+  return h < 10 ? 'Dobré ráno' : h < 17 ? 'Ahoj' : 'Hezký večer';
 }
 export function plural(n, one, few, many) { return n === 1 ? one : n >= 2 && n <= 4 ? few : many; }
 

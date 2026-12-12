@@ -47,7 +47,7 @@ Spolupráce s lékaři a kolegy, přetížení, zástup, audit.
 1. Počkej, až emoce opadnou.
 2. Požádej o krátký rozhovor mezi čtyřma očima.
 3. Popiš situaci a dopad: „Když se výsledky dozvím až den před MDT, nestihnu…“
-4. Navrhni řešení a domluvte se na příště.
+4. Navrhni řešení a domluv se, jak to bude příště.
 5. Když to nejde, obrať se na nadřízenou. Šikana a ponižování: [[obtezovani]].
 
 ## Nestíháš, úkoly se hromadí

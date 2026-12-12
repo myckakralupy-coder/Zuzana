@@ -252,7 +252,7 @@ Ověř, že jde o pracoviště, které se na péči podílí (zavolej zpátky p�
 2. Pošli SMS: „Dobrý den, volá koordinátorka z FN Motol kvůli vašemu objednání. Ozvěte se mi prosím na číslo…“
 3. Ověř v NIS jiné číslo nebo kontaktní osobu, se kterou smíš mluvit.
 4. Zkus praktického lékaře nebo odesílajícího lékaře.
-5. Po 5 pracovních dnech bez kontaktu informuj ošetřujícího lékaře. Domluvte se, zda poslat dopis.
+5. Po 5 pracovních dnech bez kontaktu informuj ošetřujícího lékaře a domluv se s ním, zda poslat dopis.
 
 ### Co říct do vzkazu
 - „Dobrý den, tady Zuzana Meškanová z FN Motol, voláme kvůli vašemu objednání. Zavolejte mi prosím na …“ (bez diagnózy a slova „onkologie“).
@@ -410,7 +410,7 @@ Ověř, že jde o pracoviště, které se na péči podílí (zavolej zpátky p�
 > Rodina a přátelé si zaslouží profesionální péči, ne protekci. Zvaž předání kolegovi.
 
 ### Postup
-1. Řekni to nadřízené a domluvte, jestli případ převezme kolega.
+1. Řekni to nadřízené a domluv se s ní, jestli případ převezme kolega.
 2. Doma ani mezi přáteli o případu nemluv, ani když se ptají.
 3. Nepouštěj ho dopředu před ostatní.
 

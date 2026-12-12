@@ -67,7 +67,7 @@ Tvoje hlavní práce: požadavky, vyšetření, onkoboard a předání k léčb�
 ### Postup
 1. Hned si zapiš do Zápisníku kód nebo iniciály, co zařídit a naléhavost.
 2. Pošli lékaři e-mail: „Potvrzuji, že jste mě dnes požádal o koordinaci u pacienta… Je to tak?“
-3. Den 0 = den potvrzení e-mailem (pokud se nedohodnete jinak).
+3. Den 0 = den potvrzení e-mailem (pokud se s lékařem nedohodneš jinak).
 
 ## Pacient se ozve sám, bez lékaře
 @id pozadavek-od-pacienta
@@ -82,7 +82,7 @@ Tvoje hlavní práce: požadavky, vyšetření, onkoboard a předání k léčb�
 2. Vysvětli, že potřebuje doporučení lékaře (praktický lékař, gynekolog, specialista).
 3. Když má akutní potíže: [[strom-zle-telefon]].
 4. Když už má doporučení k vám (žádanku), domluv mu termín v poradně (mamologická, proktologická).
-5. Když jde o zjevně urgentní situaci (nález, který už lékař viděl), dej vědět garantovi a domluvte postup.
+5. Když jde o zjevně urgentní situaci (nález, který už lékař viděl), dej vědět garantovi a domluv s ním postup.
 
 ## Požadavek mimo tvé oblasti
 @id pozadavek-jina-dg

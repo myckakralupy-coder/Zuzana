@@ -97,3 +97,8 @@ Kontakty (Excel): Kanál, S kým, Důvod, Výsledek (Vyřízeno/Čeká se na odp
   SW: při aktivaci nechá předchozí cache (starší maže), fetch hledá v aktuální a pak ve všech zd- cache.
   Řazení v nových modulech odolné vůči chybějícím hodnotám. Testy: /tmp/rep/tools/safety.py (spadlá karta, chybějící app.js, zamrznutí),
   upgrade.py (stará verze → nová se SW).
+
+## 12. 12. 2026 – aplikace Zuzce tyká
+- Zuzku aplikace oslovuje vždy v tykání. Pozdrav na Dnes (`greeting()` v util.js): Dobré ráno (do 10 h) / Ahoj (do 17 h) / Hezký večer.
+  Pokyny v Příručce ve 2. osobě jednotného čísla („domluv se s ní“, ne „domluvte“).
+- Vykání zůstává jen tam, kde Zuzka mluví nebo píše pacientům, rodinám a lékařům: věty v uvozovkách (Co říct, Otázky, Odpovědi) a Šablony.
