@@ -80,7 +80,7 @@ Podrobně: [[sebevrazedne-myslenky]], [[sebevrazda-telefon]].
 ### Hned
 1. Když má bolest na hrudi nebo je dušný poprvé: [[bolest-na-hrudi]].
 2. Posaď se k němu a mluv klidně: „Jsem tady. Tohle přejde.“
-3. Dýchej s ním pomalu: nádech nosem na 4, výdech ústy na 6.
+3. Dýchejte spolu pomalu: nádech nosem na 4, výdech ústy na 6.
 4. Pomoz mu vnímat okolí: ať jmenuje 5 věcí, které vidí.
 5. Až se zklidní, nabídni psychologa: [[psychoonkolog-kdy]].
 
